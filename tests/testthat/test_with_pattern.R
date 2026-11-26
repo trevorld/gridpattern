@@ -1230,6 +1230,7 @@ test_that("pattern parameters can be spliced in with `!!!`", {
 })
 
 test_that("the wrong number of values per area raises a classed error", {
+	local_temp_dev() # (the delayed grob is drawn)
 	rect <- rectGrob(x = c(0.25, 0.75), width = 0.4)
 	cnd <- rlang::catch_cnd(with_pattern(rect, fill = 1:3), classes = "error")
 	expect_s3_class(cnd, "gridpattern_area_mismatch")
