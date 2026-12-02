@@ -187,7 +187,7 @@ grid.elongated_triangular_tiling <- function(...) {
     grid.pattern_regular_polygon(..., shape = rep(c("convex4", "convex3"), each = 2), 
                                  density = rep(c(1.41, 1.15), each = 2), 
                                  grid = "elongated_triangle",
-                                 type = "square_tiling", subtype = "3412",
+                                 type = "square_tiling", subtype = "1234",
                                  spacing = 0.2, angle = 0, 
                                  rot = rep(c(45, 0), each = 2))
 }

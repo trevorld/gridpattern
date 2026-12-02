@@ -24,7 +24,8 @@
 #'   uniform coloring for (non-staggered) square tilings.
 #'   Use `subtype` to either indicate the (integer) number of colors
 #'   or a string with four integers such as `"1231"`
-#'   (will fill in a 2x2 matrix by row which will then be tiled).
+#'   (will fill in a 2x2 matrix by row which will then be tiled
+#'   such that its first (top-left) element is the center element of the returned matrix).
 #'   Supports up to a max of four colors.}
 #' \item{any pattern from `names_weave`}{
 #'   We simply convert the logical matrix returned by [pattern_weave()] into an
@@ -43,6 +44,8 @@
 #'         (or other graphical element) should be drawn on a rectangular grid.
 #'         Indices `[1,1]` of the matrix corresponds to the bottom-left of the grid
 #'         while indices `[1,ncol]` corresponds to the bottom-right of the grid.
+#'         The matrix is arranged around its center element `[nrow %/% 2 + 1, ncol %/% 2 + 1]`
+#'         so that element (and its neighbors) doesn't depend on the size of the matrix.
 #'         This matrix has a "pattern_square" subclass which supports a special `print()` method.
 #' @examples
 #'  # supported square names
@@ -109,18 +112,33 @@ pattern_diagonal <- function(subtype = NULL, nrow = 5L, ncol = 5L, skew = FALSE)
 	stopifnot(is_integer(subtype))
 	m <- matrix(1L, nrow = nrow, ncol = ncol)
 	n <- as.integer(subtype)
+	stopifnot(n >= 1L)
 	if (n == 1L) {
 		return(m)
 	}
-	s <- seq.int(n)
-	for (e in s) {
-		step <- ifelse(skew, -(e - 1L), e - 1L)
-		v <- rep(cycle_elements(s, step), length.out = ncol)
-		for (i in seq(e, nrow, n)) {
-			m[i, ] <- v
-		}
+	# cycle through the colors along the rows and columns starting from the center cell
+	di <- center_offsets(nrow)
+	dj <- center_offsets(ncol)
+	if (skew) {
+		di <- -di
 	}
+	m[] <- outer(di, dj, `+`) %% n + 1L
 	m
+}
+
+# The (integer) offsets of `n` rows (or columns) from the center row (or column) `n %/% 2L + 1L`.
+# The pattern matrices are functions of these offsets (instead of the indices)
+# so the center cell (and hence its neighborhood) doesn't depend on the size of the matrix
+# i.e. patterns are stable around the center of the viewport instead of its bottom-left corner.
+# The center row of a hex grid must be an odd row (`odd = TRUE`)
+# since its even rows are offset to the left of its odd rows.
+center_offsets <- function(n, odd = FALSE) {
+	n <- as.integer(n)
+	center <- n %/% 2L + 1L
+	if (odd && center %% 2L == 0L) {
+		center <- center - 1L
+	}
+	seq_len(n) - center
 }
 
 pattern_horizontal <- function(subtype = NULL, nrow = 5L, ncol = 5L) {
@@ -129,14 +147,8 @@ pattern_horizontal <- function(subtype = NULL, nrow = 5L, ncol = 5L) {
 	}
 	stopifnot(is_integer(subtype))
 	n <- as.integer(subtype)
-	if (nrow > 2L && n > 1L) {
-		v1 <- rev(rep(c(seq.int(n, 2L, -1L), 1L), length.out = nrow %/% 2))
-		v2 <- rep(seq.int(n), length.out = (nrow %/% 2) + (nrow %% 2))
-		v <- c(v1, v2)
-	} else {
-		s <- seq.int(n)
-		v <- rep(s, length.out = nrow)
-	}
+	stopifnot(n >= 1L)
+	v <- center_offsets(nrow) %% n + 1L
 	v <- rep.int(v, ncol)
 	matrix(v, nrow = nrow, ncol = ncol)
 }
@@ -171,22 +183,20 @@ pattern_square_tiling <- function(subtype, nrow, ncol) {
 		n <- switch(
 			as.character(subtype),
 			`1` = c(1L, 1L, 1L, 1L),
-			`2` = c(2L, 1L, 1L, 2L),
+			`2` = c(1L, 2L, 2L, 1L),
 			`3` = c(1L, 2L, 3L, 1L),
 			`4` = 1:4,
 			n
 		)
 	}
 	n <- rep_len(n, 4)
-	vt <- rep_len(n[1:2], ncol)
-	vb <- rep_len(n[3:4], ncol)
-	for (i in seq_len(nrow)) {
-		if (i %% 2 == 1) {
-			m[i, ] <- vb
-		} else {
-			m[i, ] <- vt
-		}
-	}
+	# the center cell is the top-left cell of the 2x2 tile (like the first element of the other types)
+	# so the top row of the tile is on the center row (and every other row from it):
+	# tilings with different shapes on alternate rows of a "hex" or "elongated_triangle" grid
+	# (whose center row is an odd row) put the shapes of the center row on the top row of the tile
+	is_bottom <- center_offsets(nrow) %% 2L
+	is_right <- center_offsets(ncol) %% 2L
+	m[] <- n[outer(2L * is_bottom, is_right, `+`) + 1L]
 	m
 }
 
@@ -196,14 +206,8 @@ pattern_vertical <- function(subtype = NULL, nrow = 5L, ncol = 5L) {
 	}
 	stopifnot(is_integer(subtype))
 	n <- as.integer(subtype)
-	if (ncol > 2L && n > 1L) {
-		v1 <- rev(rep(c(seq.int(n, 2L, -1L), 1L), length.out = ncol %/% 2))
-		v2 <- rep(seq.int(n), length.out = (ncol %/% 2) + (ncol %% 2))
-		v <- c(v1, v2)
-	} else {
-		s <- seq.int(n)
-		v <- rep(s, length.out = ncol)
-	}
+	stopifnot(n >= 1L)
+	v <- center_offsets(ncol) %% n + 1L
 	v <- rep.int(v, nrow)
 	matrix(v, nrow = nrow, ncol = ncol, byrow = TRUE)
 }
@@ -225,7 +229,7 @@ is_pattern_square <- function(type) {
 }
 
 int_to_char <- function(x) {
-	stopifnot(max(x) < 36L)
+	stopifnot(all(x < 36L))
 	char <- as.character(x)
 	indices <- which(x > 9L)
 	char[indices] <- LETTERS[x[indices] - 9L]

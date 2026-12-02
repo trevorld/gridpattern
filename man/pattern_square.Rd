@@ -25,6 +25,8 @@ A matrix of integer values indicating where the each color
 (or other graphical element) should be drawn on a rectangular grid.
 Indices \verb{[1,1]} of the matrix corresponds to the bottom-left of the grid
 while indices \verb{[1,ncol]} corresponds to the bottom-right of the grid.
+The matrix is arranged around its center element \verb{[nrow \%/\% 2 + 1, ncol \%/\% 2 + 1]}
+so that element (and its neighbors) doesn't depend on the size of the matrix.
 This matrix has a "pattern_square" subclass which supports a special \code{print()} method.
 }
 \description{
@@ -53,7 +55,8 @@ else uses "diagonal".}
 uniform coloring for (non-staggered) square tilings.
 Use \code{subtype} to either indicate the (integer) number of colors
 or a string with four integers such as \code{"1231"}
-(will fill in a 2x2 matrix by row which will then be tiled).
+(will fill in a 2x2 matrix by row which will then be tiled
+such that its first (top-left) element is the center element of the returned matrix).
 Supports up to a max of four colors.}
 \item{any pattern from \code{names_weave}}{
 We simply convert the logical matrix returned by \code{\link[=pattern_weave]{pattern_weave()}} into an

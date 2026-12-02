@@ -35,3 +35,32 @@ test_that("weaves work as expected", {
 	)
 	verify_output("../text_diagrams/twill3221.txt", pww("twill", "3/2*2/1", nrow = 15, ncol = 9))
 })
+
+test_that("weave patterns are stable around their center", {
+	# the neighborhood of the center element shouldn't depend on the size of the matrix
+	center <- function(m, k = 3L) {
+		unclass(m)[nrow(m) %/% 2L + 1L + -k:k, ncol(m) %/% 2L + 1L + -k:k]
+	}
+	cases <- list(
+		list("plain", NULL),
+		list("basket", NULL),
+		list("matt", "3/2*2/1"),
+		list("matt_irregular", NULL),
+		list("rib_warp", "2/1"),
+		list("satin", 7L),
+		list("twill", "2/2"),
+		list("twill_elongated", NULL),
+		list("twill_zigzag", NULL),
+		list("twill_herringbone", NULL)
+	)
+	for (case in cases) {
+		ref <- center(pattern_weave(case[[1L]], case[[2L]], nrow = 41L, ncol = 41L))
+		expect_equal(ref[4L, 4L], TRUE, info = case[[1L]])
+		for (nrow in c(7L, 10L, 15L)) {
+			for (ncol in c(7L, 8L, 13L)) {
+				m <- pattern_weave(case[[1L]], case[[2L]], nrow = nrow, ncol = ncol)
+				expect_identical(center(m), ref, info = paste(case[[1L]], nrow, ncol))
+			}
+		}
+	}
+})

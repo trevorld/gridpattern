@@ -729,10 +729,26 @@ test_that("get_xy_par() selects the grid points of a pattern matrix entry in row
 		get_xy_par(grid_xy, 1L, m_pat, "hex", 10),
 		list(x = c(10, 30, 15, 10, 30, 15), y = c(1, 1, 2, 3, 3, 4))
 	)
-	# rows 1, 2 (mod 4) are offset half a spacing to the left
+	# the center row (here row 2) and the row above it aren't offset
+	# but the pairs of rows below and above them are offset half a spacing to the left (and so on)
 	expect_equal(
 		get_xy_par(grid_xy, 1L, m_pat, "elongated_triangle", 10),
-		list(x = c(5, 25, 15, 10, 30, 20), y = c(1, 1, 2, 3, 3, 4))
+		list(x = c(5, 25, 20, 10, 30, 15), y = c(1, 1, 2, 3, 3, 4))
+	)
+	m_pat1 <- matrix(1, nrow = 9L)
+	expect_equal(
+		get_xy_par(list(x = 10, y = 1:9), 1L, m_pat1, "elongated_triangle", 10)$x,
+		c(10, 10, 5, 5, 10, 10, 5, 5, 10)
+	)
+	expect_equal(
+		get_xy_par(
+			list(x = 10, y = 1:5),
+			1L,
+			m_pat1[1:5, , drop = FALSE],
+			"elongated_triangle",
+			10
+		)$x,
+		c(5, 5, 10, 10, 5)
 	)
 	# restricted to some rows and columns (the offsets still depend on the original row)
 	expect_equal(

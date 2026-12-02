@@ -48,6 +48,23 @@ Breaking Changes
   along the viewport's width so "npc" and "native" ignored the viewport's height (even for vertical offsets)
   and "null" lengths are zero (which threw an obscure error).
   Use "snpc" (the default) for lengths relative to the viewport or an absolute unit such as "cm" or "in".
+* `pattern_hex()`, `pattern_square()`, and `pattern_weave()` now arrange their elements
+  around the center of the matrix instead of its bottom-left corner (#46)
+  as the "horizontal" and "vertical" square patterns already did.
+  Hence which color (or shape etc.) the patterns that use them
+  (e.g. "circle", "pch", "regular_polygon", "rose", "text", and "weave") draw where
+  no longer depends on the size of the viewport: the first element is now always drawn
+  at the center of the viewport (give or take any `xoffset` / `yoffset`)
+  and the repeat of a "weave" starts there (so its warp is "up" there).
+  This includes "horizontal" and "vertical" matrices with fewer than three rows / columns
+  and the row offsets of the "elongated_triangle" grid (which used to depend on the number of rows).
+  The arrangement is otherwise unchanged (it is just shifted)
+  but for a given viewport size the colors may be permuted compared to previous versions.
+  In particular the center element of a "square_tiling" is now the first (top-left) element of its 2x2 tile
+  (previously the matrix's bottom-left element was the third (bottom-left) element of the tile)
+  so the top row of the tile is now drawn on the center row (and every other row from it).
+  Tilings with different shapes on alternate rows of a "hex" or "elongated_triangle" grid
+  should swap the rows of their tile e.g. the elongated triangular tiling's `subtype = "3412"` is now `subtype = "1234"`.
 
 New features
 ------------

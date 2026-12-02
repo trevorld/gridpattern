@@ -301,7 +301,16 @@ get_xy_par <- function(
 	j <- cols[ij$j]
 	# every other row of a "hex" grid (every other pair of rows of an "elongated_triangle" grid)
 	# is offset half a spacing to the left
-	is_offset <- switch(grid, square = FALSE, elongated_triangle = i %% 4L %in% 1:2, i %% 2L == 0L)
+	# (the pairs of rows are counted from the center row, which is an odd row (see `get_xy_grid()`),
+	# so which pairs are offset doesn't depend on the number of rows
+	# and the center pair isn't offset so the center element is drawn at the center of the grid)
+	di <- i - (length(grid_xy$y) + 1L) %/% 2L
+	is_offset <- switch(
+		grid,
+		square = FALSE,
+		elongated_triangle = di %% 4L %in% 2:3,
+		i %% 2L == 0L
+	)
 	list(x = grid_xy$x[j] - is_offset * 0.5 * spacing, y = grid_xy$y[i])
 }
 # The grid points (rotated by `angle` degrees about the viewport centre) whose `m_pat` entry is `i_par`
