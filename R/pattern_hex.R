@@ -30,6 +30,9 @@
 #'         while indices `[1,ncol]` corresponds to the bottom-right of the grid.
 #'         The even rows are assumed to be on the **left** of the ones on the odd rows
 #'         (for those in the same column in the matrix).
+#'         The matrix is arranged around its center element `[nrow %/% 2 + 1, ncol %/% 2 + 1]`
+#'         (one row lower if that would be an even row) which is always `1L`
+#'         so that element (and its neighbors) doesn't depend on the size of the matrix.
 #'         This matrix has a "pattern_hex" subclass which supports a special `print()` method.
 #' @examples
 #'  # supported hex names
@@ -56,6 +59,7 @@ pattern_hex <- function(type = "hex", subtype = NULL, nrow = 5L, ncol = 5L) {
 	}
 	stopifnot(is_integer(subtype))
 	n <- as.integer(subtype)
+	stopifnot(n >= 1L)
 	if (type == "hex") {
 		if (n < 4L) {
 			type <- "hex1"
@@ -84,15 +88,19 @@ pattern_hex_skew <- function(n = NULL, nrow = 5L, ncol = 5L) {
 	if (n == 1L) {
 		return(m)
 	}
-	s <- seq.int(n)
-	skip <- 0L
-	for (i in seq.int(nrow)) {
-		step <- skip + i - 1L
-		v <- rep_len(cycle_elements(s, step), ncol)
-		m[i, ] <- v
-		if (i %% 2 == 0) skip <- skip + 1L
-	}
+	m[] <- hex_steps(nrow, ncol) %% n + 1L
 	m
+}
+
+# How many steps along a horizontal line each hexagon is from the "main" diagonal line
+# through the center hexagon scaled by `diagonal` (i.e. the number of steps
+# along a horizontal line that a step along the "main" diagonal line is equivalent to).
+# Since the even rows are to the left of the odd rows going up two rows
+# along the "main" diagonal line is just one column to the left.
+hex_steps <- function(nrow, ncol, diagonal = 1L) {
+	di <- center_offsets(nrow, odd = TRUE)
+	dj <- center_offsets(ncol)
+	outer(as.integer(diagonal) * di + di %/% 2L, dj, `+`)
 }
 
 pattern_hex1 <- function(n, nrow, ncol) {
@@ -110,24 +118,25 @@ pattern_hex1 <- function(n, nrow, ncol) {
 pattern_hex2 <- function(n, nrow, ncol) {
 	stopifnot(n == 2L || n == 4L)
 	m <- matrix(2L, nrow = nrow, ncol = ncol)
-	v1 <- rep_len(1:2, ncol)
-	v3 <- rep_len(2:1, ncol)
-	for (i in seq.int(nrow)) {
-		im <- i %% 4L
-		if (im == 1L) {
+	# the rows repeat every four rows starting from the center row
+	im <- center_offsets(nrow, odd = TRUE) %% 4L
+	is_odd <- center_offsets(ncol) %% 2L
+	v1 <- 1L + is_odd
+	v3 <- 2L - is_odd
+	for (i in seq_len(nrow)) {
+		if (im[i] == 0L) {
 			m[i, ] <- v1
-		} else if (im == 3L) {
+		} else if (im[i] == 2L) {
 			m[i, ] <- v3
 		}
 	}
 	if (n == 4L) {
-		v2 <- rep_len(3:4, ncol)
-		v4 <- rep_len(4:3, ncol)
-		for (i in seq.int(nrow)) {
-			im <- i %% 4L
-			if (im == 2L) {
+		v2 <- 3L + is_odd
+		v4 <- 4L - is_odd
+		for (i in seq_len(nrow)) {
+			if (im[i] == 1L) {
 				m[i, ] <- v2
-			} else if (im == 0L) {
+			} else if (im[i] == 3L) {
 				m[i, ] <- v4
 			}
 		}
@@ -143,13 +152,7 @@ pattern_hex3 <- function(n, nrow, ncol) {
 	} else {
 		s <- seq.int(7L)
 	}
-	skip <- 0L
-	for (i in seq.int(nrow)) {
-		step <- skip + 4 * (i - 1L)
-		v <- rep_len(cycle_elements(s, step), ncol)
-		m[i, ] <- v
-		if (i %% 2 == 0) skip <- skip + 1L
-	}
+	m[] <- s[hex_steps(nrow, ncol, diagonal = 4L) %% 7L + 1L]
 	m
 }
 

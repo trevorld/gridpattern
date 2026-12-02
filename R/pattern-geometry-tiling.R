@@ -1055,7 +1055,7 @@ create_el_tri_tiling <- function(xyi, gp, spacing, units, angle) {
 		density = rep(c(1.41, 1.15), each = 2),
 		grid = "elongated_triangle",
 		type = "square_tiling",
-		subtype = "3412",
+		subtype = "1234",
 		rot = rep(c(45, 0), each = 2),
 		spacing = spacing,
 		units = units,

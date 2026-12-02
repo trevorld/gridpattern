@@ -59,6 +59,9 @@
 #'         is "up" (if `TRUE`) or "down" (if `FALSE`).
 #'         Indices `[1,1]` of the matrix corresponds to the bottom-left of the weave
 #'         while indices `[1,ncol]` corresponds to the bottom-right of the weave.
+#'         The matrix is arranged around its center element `[nrow %/% 2 + 1, ncol %/% 2 + 1]`
+#'         so that element (and its neighbors) doesn't depend on the size of the matrix
+#'         (the weave's repeat starts there so it is `TRUE` unless the `subtype` starts with zero warp up).
 #'         This matrix has a "pattern_weave" subclass which supports a special `print()` method.
 #' @examples
 #'  # supported weave names
@@ -110,11 +113,12 @@ rep_each <- function(x, each) {
 pattern_weave_matt <- function(spec, nrow, ncol) {
 	m <- matrix(FALSE, nrow = nrow, ncol = ncol)
 	v <- rep_each(c(TRUE, FALSE), spec$up_down)
-	v <- rep_len(v, nrow)
+	# the repeats start from the center cell (instead of the bottom-left cell)
+	v <- v[center_offsets(nrow) %% length(v) + 1L]
 	not_v <- !v
 	repeat_up_down <- rep_each(c(TRUE, FALSE), spec$up_down_reps)
-	repeat_up_down <- rep_len(repeat_up_down, ncol)
-	for (j in seq.int(ncol)) {
+	repeat_up_down <- repeat_up_down[center_offsets(ncol) %% length(repeat_up_down) + 1L]
+	for (j in seq_len(ncol)) {
 		if (repeat_up_down[j]) {
 			m[, j] <- v
 		} else {
@@ -126,19 +130,19 @@ pattern_weave_matt <- function(spec, nrow, ncol) {
 
 pattern_weave_twill <- function(spec, nrow, ncol) {
 	m <- matrix(FALSE, nrow = nrow, ncol = ncol)
-	skip <- 0L
 	v0 <- rep_each(c(TRUE, FALSE), spec$up_down)
+	# the repeats start from the center cell (instead of the bottom-left cell)
+	di <- center_offsets(nrow)
+	dj <- center_offsets(ncol)
 	for (j in seq_len(ncol)) {
-		v <- cycle_elements(v0, -skip)
+		v <- cycle_elements(v0, -(dj[j] * spec$move) %% length(v0))
 		if (spec$zigzag) {
 			v <- add_zigzag(v)
 		}
 		if (spec$herringbone) {
 			v <- add_herringbone(v)
 		}
-		v <- rep_len(v, nrow)
-		m[, j] <- v
-		skip <- skip + spec$move
+		m[, j] <- v[di %% length(v) + 1L]
 	}
 	m
 }

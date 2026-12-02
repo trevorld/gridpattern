@@ -23,6 +23,9 @@ A matrix of logical values indicating where the "warp"
 is "up" (if \code{TRUE}) or "down" (if \code{FALSE}).
 Indices \verb{[1,1]} of the matrix corresponds to the bottom-left of the weave
 while indices \verb{[1,ncol]} corresponds to the bottom-right of the weave.
+The matrix is arranged around its center element \verb{[nrow \%/\% 2 + 1, ncol \%/\% 2 + 1]}
+so that element (and its neighbors) doesn't depend on the size of the matrix
+(the weave's repeat starts there so it is \code{TRUE} unless the \code{subtype} starts with zero warp up).
 This matrix has a "pattern_weave" subclass which supports a special \code{print()} method.
 }
 \description{

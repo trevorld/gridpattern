@@ -26,6 +26,9 @@ Indices \verb{[1,1]} of the matrix corresponds to the bottom-left of the grid
 while indices \verb{[1,ncol]} corresponds to the bottom-right of the grid.
 The even rows are assumed to be on the \strong{left} of the ones on the odd rows
 (for those in the same column in the matrix).
+The matrix is arranged around its center element \verb{[nrow \%/\% 2 + 1, ncol \%/\% 2 + 1]}
+(one row lower if that would be an even row) which is always \code{1L}
+so that element (and its neighbors) doesn't depend on the size of the matrix.
 This matrix has a "pattern_hex" subclass which supports a special \code{print()} method.
 }
 \description{
