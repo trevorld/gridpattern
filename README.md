@@ -124,23 +124,23 @@ red <- grDevices::rgb(0.80, 0.40, 0.00)
 green <- grDevices::rgb(0.00, 0.60, 0.50)
 grid.rect(gp = gpar(fill = yellow, col = NA))
 gp <- gpar(fill = red, col = "black")
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3,
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3,
                     angle = 0, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3,
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3,
                     angle = -60, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3,
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3,
                     angle = 60, gp = gp)
 gp <- gpar(fill = blue, col = "black")
 grid.pattern_regular_polygon(shape = "convex12", grid = "hex_circle", rot = 15,
-                             density = 0.82, spacing = 0.3, angle = 0, gp = gp)
+                             density = sqrt(2 / 3), spacing = 0.3, angle = 0, gp = gp)
 gp <- gpar(fill = green, col = "black")
 scale <- star_scale(12, 30)
 grid.pattern_regular_polygon(shape = "star12", grid = "hex_circle", rot = 15,
-                             density = 0.82, spacing = 0.3, angle = 0, gp = gp,
+                             density = sqrt(2 / 3), spacing = 0.3, angle = 0, gp = gp,
                              scale = scale)
 ```
 
-<img src="man/figures/README-rhombitrihexagonal-1.png" alt="Using several patterns to create a rhombitrihexgonal tiling variation"  />
+<img src="man/figures/README-truncated_trihexagonal-1.png" alt="Using several patterns to create a truncated trihexagonal tiling variation"  />
 
 ``` r
 gp <- gpar(fill = c("blue", "red", "yellow", "green"), col = "black")

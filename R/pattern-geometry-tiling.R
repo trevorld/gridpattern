@@ -13,17 +13,16 @@
 #' \item{`hexagonal`}{Creates a hexagonal tiling made of hexagons.}
 #' \item{`pythagorean`}{Creates a Pythagorean tiling made of squares of two different sizes.}
 #' \item{`rhombille`}{Creates a rhombille tiling made of rhombi.}
-#' \item{`rhombitrihexagonal`}{Creates a rhombitrihexagonal tiling made out of
-#'                            dodecagons, hexagons, and squares.}
+#' \item{`rhombitrihexagonal`}{Creates a rhombitrihexagonal tiling made of hexagons, squares, and triangles.}
 #' \item{`snub_square`}{Creates a snub square tiling made of squares and triangles.}
 #' \item{`snub_trihexagonal`}{Creates a snub trihexagonal tiling made of hexagons and triangles.}
 #' \item{`square`}{Creates a square tiling made of squares.}
 #' \item{`tetrakis_square`}{Creates a tetrakis square tiling made of isosceles right triangles.}
 #' \item{`triangular`}{Creates a triangular tiling made of equilateral triangles.}
 #' \item{`trihexagonal`}{Creates a trihexagonal tiling made of hexagons and triangles.}
-#' \item{`truncated_square`}{Creates a truncated square tiling made of octagons and squares.}
 #' \item{`truncated_hexagonal`}{Creates a truncated hexagonal tiling made of dodecagons and triangles.}
-#' \item{`truncated_trihexagonal`}{Creates a truncated trihexagonal tiling made of hexagons, squares, and triangles.}
+#' \item{`truncated_square`}{Creates a truncated square tiling made of octagons and squares.}
+#' \item{`truncated_trihexagonal`}{Creates a truncated trihexagonal tiling made of dodecagons, hexagons, and squares.}
 #' \item{`2*.2**.2*.2**`}{Creates a polygon tiling made of rhombi.}
 #' \item{`2**.3**.12*`}{Creates a polygon tiling made of rhombi, triangles, and twelve-pointed stars.}
 #' \item{`3.3.3.3**`}{Creates a polygon tiling made of triangles.}
@@ -139,16 +138,16 @@ names_polygon_tiling <- c(
 	"herringbone",
 	"hexagonal",
 	"pythagorean",
-	"rhombitrihexagonal",
 	"rhombille",
+	"rhombitrihexagonal",
 	"snub_square",
 	"snub_trihexagonal",
 	"square",
 	"tetrakis_square",
 	"triangular",
 	"trihexagonal",
-	"truncated_square",
 	"truncated_hexagonal",
+	"truncated_square",
 	"truncated_trihexagonal",
 	"2*.2**.2*.2**",
 	"2**.3**.12*",
@@ -1100,7 +1099,7 @@ create_pythagorean_tiling <- function(xyi, gp, spacing, units, angle) {
 	gList(bg, grob)
 }
 
-create_rhombitrihexagonal_tiling <- function(xyi, gp, spacing, units, angle) {
+create_trunc_trihex_tiling <- function(xyi, gp, spacing, units, angle) {
 	n_col <- length(gp$fill)
 	gp_bg <- gp
 	gp_sq <- gp_bg
@@ -1131,7 +1130,7 @@ create_rhombitrihexagonal_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle,
 		grid = "hex_circle",
-		density = 0.25,
+		density = (sqrt(3) - 1) / 3,
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1144,7 +1143,7 @@ create_rhombitrihexagonal_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle + 60,
 		grid = "hex_circle",
-		density = 0.25,
+		density = (sqrt(3) - 1) / 3,
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1157,7 +1156,7 @@ create_rhombitrihexagonal_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle - 60,
 		grid = "hex_circle",
-		density = 0.25,
+		density = (sqrt(3) - 1) / 3,
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1170,7 +1169,7 @@ create_rhombitrihexagonal_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$y,
 		xyi$id,
 		shape = "convex12",
-		density = 0.82,
+		density = sqrt(2 / 3),
 		rot = 15,
 		grid = "hex_circle",
 		spacing = spacing,
@@ -1210,7 +1209,7 @@ create_3.4.6.3.12_30_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle,
 		grid = "hex_circle",
-		density = 0.25,
+		density = (sqrt(3) - 1) / 3,
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1223,7 +1222,7 @@ create_3.4.6.3.12_30_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle + 60,
 		grid = "hex_circle",
-		density = 0.25,
+		density = (sqrt(3) - 1) / 3,
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1236,7 +1235,7 @@ create_3.4.6.3.12_30_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle - 60,
 		grid = "hex_circle",
-		density = 0.25,
+		density = (sqrt(3) - 1) / 3,
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1249,7 +1248,7 @@ create_3.4.6.3.12_30_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$y,
 		xyi$id,
 		shape = "convex12",
-		density = 0.82,
+		density = sqrt(2 / 3),
 		rot = 15,
 		grid = "hex_circle",
 		spacing = spacing,
@@ -1266,7 +1265,7 @@ create_3.4.6.3.12_30_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$y,
 		xyi$id,
 		shape = "star12",
-		density = 0.82,
+		density = sqrt(2 / 3),
 		rot = 15,
 		grid = "hex_circle",
 		scale = scale,
@@ -1794,7 +1793,8 @@ create_4.6.4_30.6_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$y,
 		xyi$id,
 		shape = c("star4", "convex4"),
-		density = c(1.2, 0.8),
+		# the stars' points touch the squares' corners (and the hexagons are regular)
+		density = c(3 - sqrt(3), sqrt(3) - 1),
 		spacing = spacing,
 		units = units,
 		angle = angle,
@@ -1805,7 +1805,7 @@ create_4.6.4_30.6_tiling <- function(xyi, gp, spacing, units, angle) {
 	gList(bg, grob)
 }
 
-create_trunc_trihex_tiling <- function(xyi, gp, spacing, units, angle) {
+create_rhombitrihexagonal_tiling <- function(xyi, gp, spacing, units, angle) {
 	n_col <- length(gp$fill)
 	gp_bg <- gp
 	gp_sq <- gp_bg
@@ -1836,7 +1836,7 @@ create_trunc_trihex_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle,
 		grid = "hex_circle",
-		density = 0.42,
+		density = 1 - 1 / sqrt(3),
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1849,7 +1849,7 @@ create_trunc_trihex_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle + 60,
 		grid = "hex_circle",
-		density = 0.42,
+		density = 1 - 1 / sqrt(3),
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1862,7 +1862,7 @@ create_trunc_trihex_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$id,
 		angle = angle - 60,
 		grid = "hex_circle",
-		density = 0.42,
+		density = 1 - 1 / sqrt(3),
 		spacing = spacing,
 		units = units,
 		gp = gp_sq,
@@ -1875,7 +1875,7 @@ create_trunc_trihex_tiling <- function(xyi, gp, spacing, units, angle) {
 		xyi$y,
 		xyi$id,
 		shape = "convex6",
-		density = 0.75,
+		density = sqrt(3) - 1,
 		grid = "hex_circle",
 		spacing = spacing,
 		units = units,

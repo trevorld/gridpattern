@@ -20,8 +20,8 @@ vignette: >
 * [Truncated hexagonal tiling](#truncatedhex)
 * [Trihexagonal tiling](#trihexagon)
 * [Snub trihexagonal tiling](#snubtrihex)
-* [Truncated trihexagonal tiling](#truncatedtrihexagon)
 * [Rhombitrihexagonal tiling](#rhombitrihexagon)
+* [Truncated trihexagonal tiling](#truncatedtrihexagon)
 * [Additional uniform tilings with star polygons](#star)
 
 [Non-uniform tilings](#non)
@@ -419,40 +419,40 @@ add_borders()
 ```
 
 
-<a name="truncatedtrihexagon">Truncated trihexagonal</a>
+<a name="rhombitrihexagon">Rhombitrihexagonal tiling</a>
 ---------------------------------------------------------------------------------------
 
-By carefully using `grid.pattern_stripe()` it is possible to achieve the [truncated trihexagonal tiling](https://en.wikipedia.org/wiki/Truncated_trihexagonal_tiling).
+By carefully using `grid.pattern_stripe()` it is possible to achieve the [rhombitrihexagonal tiling](https://en.wikipedia.org/wiki/Rhombitrihexagonal_tiling).
 
-```{r, fig.alt = "Two different colorings of a truncated trihexagonal tiling"}
-# truncated trihexagonal
+```{r, fig.alt = "Two different colorings of a rhombitrihexagonal tiling"}
+# rhombitrihexagonal
 pushViewport(viewport(x=0.25, y=0.75, width=0.5, height=0.5))
 grid.polygon(x_sq, y_sq, gp = gpar(fill = yellow, col = NA))
 gp <- gpar(fill = red, col = "black")
-grid.pattern_stripe(grid = "hex_circle", density = 0.42, spacing = 0.3,
+grid.pattern_stripe(grid = "hex_circle", density = 1 - 1 / sqrt(3), spacing = 0.3,
                     angle = 0, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.42, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = 1 - 1 / sqrt(3), spacing = 0.3, 
                     angle = -60, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.42, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = 1 - 1 / sqrt(3), spacing = 0.3, 
                     angle = 60, gp = gp)
 gp <- gpar(fill = blue, col = "black")
 grid.pattern_regular_polygon(shape = "convex6", grid = "hex_circle", 
-                             density = 0.75, spacing = 0.3, angle = 0, gp = gp)
+                             density = sqrt(3) - 1, spacing = 0.3, angle = 0, gp = gp)
 popViewport()
 
-# truncated trihexagonal with 5 colors
+# rhombitrihexagonal with 5 colors
 pushViewport(viewport(x=0.75, y=0.75, width=0.5, height=0.5))
 grid.polygon(x_sq, y_sq, gp = gpar(fill = green, col = NA))
 gp <- gpar(fill = orange, col = "black")
-grid.pattern_stripe(grid = "hex_circle", density = 0.42, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = 1 - 1 / sqrt(3), spacing = 0.3, 
                     angle = 0, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.42, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = 1 - 1 / sqrt(3), spacing = 0.3, 
                     angle = -60, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.42, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = 1 - 1 / sqrt(3), spacing = 0.3, 
                     angle = 60, gp = gp)
 gp <- gpar(fill = c(yellow, red, blue), col = "black")
 grid.pattern_regular_polygon(shape = "convex6", grid = "hex_circle", 
-                             density = 0.75, spacing = 0.3, angle = 0, gp = gp)
+                             density = sqrt(3) - 1, spacing = 0.3, angle = 0, gp = gp)
 popViewport()
 pushViewport(viewport(x=0.25, y=0.25, width=0.5, height=0.5))
 popViewport()
@@ -461,61 +461,61 @@ popViewport()
 add_borders()
 ```
 
-<a name="rhombitrihexagon">Rhombitrihexagonal tiling</a>
+<a name="truncatedtrihexagon">Truncated trihexagonal tiling</a>
 ---------------------------------------------------------------------------------------
 
-By carefully using `grid.pattern_stripe()` it is also possible to achieve the [rhombitrihexagonal tiling](https://en.wikipedia.org/wiki/Rhombitrihexagonal_tiling).  There are also variant tilings where we add in "star12" polygons.
+By carefully using `grid.pattern_stripe()` it is also possible to achieve the [truncated trihexagonal tiling](https://en.wikipedia.org/wiki/Truncated_trihexagonal_tiling).  There are also variant tilings where we add in "star12" polygons.
 
-```{r, fig.alt = "Two different colorings of a rhombitrihexagonal tiling plus a 'star12' variation"}
-# rhombitrihexagonal
+```{r, fig.alt = "Two different colorings of a truncated trihexagonal tiling plus a 'star12' variation"}
+# truncated trihexagonal
 pushViewport(viewport(x=0.25, y=0.75, width=0.5, height=0.5))
 grid.polygon(x_sq, y_sq, gp = gpar(fill = yellow, col = NA))
 gp <- gpar(fill = red, col = "black")
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = 0, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = -60, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = 60, gp = gp)
 gp <- gpar(fill = blue, col = "black")
 grid.pattern_regular_polygon(shape = "convex12", grid = "hex_circle", rot = 15,
-                             density = 0.82, spacing = 0.3, angle = 0, gp = gp)
+                             density = sqrt(2 / 3), spacing = 0.3, angle = 0, gp = gp)
 popViewport()
 
-# rhombitrihexagonal with 5 colors
+# truncated trihexagonal with 5 colors
 pushViewport(viewport(x=0.75, y=0.75, width=0.5, height=0.5))
 grid.polygon(x_sq, y_sq, gp = gpar(fill = green, col = NA))
 gp <- gpar(fill = red, col = "black")
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = 0, gp = gp)
 gp <- gpar(fill = yellow, col = "black")
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = -60, gp = gp)
 gp <- gpar(fill = blue, col = "black")
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = 60, gp = gp)
 gp <- gpar(fill = orange, col = "black")
 grid.pattern_regular_polygon(shape = "convex12", grid = "hex_circle", rot = 15,
-                             density = 0.82, spacing = 0.3, angle = 0, gp = gp)
+                             density = sqrt(2 / 3), spacing = 0.3, angle = 0, gp = gp)
 popViewport()
 
-# 3.4.6.3.12* rhombitrihexagonal plus star
+# 3.4.6.3.12* truncated trihexagonal plus star
 pushViewport(viewport(x=0.25, y=0.25, width=0.5, height=0.5))
 grid.polygon(x_sq, y_sq, gp = gpar(fill = yellow, col = NA))
 gp <- gpar(fill = red, col = "black")
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = 0, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = -60, gp = gp)
-grid.pattern_stripe(grid = "hex_circle", density = 0.25, spacing = 0.3, 
+grid.pattern_stripe(grid = "hex_circle", density = (sqrt(3) - 1) / 3, spacing = 0.3, 
                     angle = 60, gp = gp)
 gp <- gpar(fill = blue, col = "black")
 grid.pattern_regular_polygon(shape = "convex12", grid = "hex_circle", rot = 15,
-                             density = 0.82, spacing = 0.3, angle = 0, gp = gp)
+                             density = sqrt(2 / 3), spacing = 0.3, angle = 0, gp = gp)
 gp <- gpar(fill = green, col = "black")
 scale <- star_scale(12, 30)
 grid.pattern_regular_polygon(shape = "star12", grid = "hex_circle", rot = 15,
-                             density = 0.82, spacing = 0.3, angle = 0, gp = gp,
+                             density = sqrt(2 / 3), spacing = 0.3, angle = 0, gp = gp,
                              scale = scale)
 popViewport()
 
@@ -590,7 +590,7 @@ pushViewport(viewport(x=0.75, y=0.75, width=0.5, height=0.5))
 grid.polygon(x_sq, y_sq, gp = gpar(fill = yellow, col = NA))
 gp <- gpar(fill = c(blue, red), col = "black")
 scale <- star_scale(4, 120, external = TRUE)
-grid.pattern_regular_polygon(shape=c("star4", "convex4"), density=c(1.2, 0.8), 
+grid.pattern_regular_polygon(shape=c("star4", "convex4"), density = c(3 - sqrt(3), sqrt(3) - 1),
                              scale = scale, 
                              spacing = 0.2, gp = gp, angle=45)
 popViewport()

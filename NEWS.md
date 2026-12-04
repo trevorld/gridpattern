@@ -65,6 +65,11 @@ Breaking Changes
   so the top row of the tile is now drawn on the center row (and every other row from it).
   Tilings with different shapes on alternate rows of a "hex" or "elongated_triangle" grid
   should swap the rows of their tile e.g. the elongated triangular tiling's `subtype = "3412"` is now `subtype = "1234"`.
+* The "polygon_tiling" pattern `type` names "rhombitrihexagonal" and "truncated_trihexagonal" were swapped
+  to match their usual names:
+  `type = "rhombitrihexagonal"` now draws the tiling made of hexagons, squares, and triangles (3.4.6.4) and
+  `type = "truncated_trihexagonal"` now draws the tiling made of dodecagons, hexagons, and squares (4.6.12).
+  Use the other name to restore the previous appearance.
 
 New features
 ------------
@@ -127,6 +132,11 @@ New features
 
 Bug fixes and minor improvements
 --------------------------------
+
+* The polygon sizes of a few "polygon_tiling" pattern types now use exact (closed-form) values
+  instead of numerically approximated ones:
+  `type = "rhombitrihexagonal"`, `type = "truncated_trihexagonal"`, `type = "3.4.6.3.12*"`, and `type = "4.6.4*.6"`.
+  The differences are slight.
 
 * Resolving pattern names (e.g. by `patternGrob()`) and `registered_patterns()` / `conflicting_patterns()`
   are faster when many patterns are registered
