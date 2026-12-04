@@ -74,6 +74,9 @@ Breaking Changes
 New features
 ------------
 
+* The "polygon_tiling" pattern's eleven uniform tilings by regular polygons may now also be specified
+  by their vertex configuration e.g. `type = "3.4.6.4"` is an alias for `type = "rhombitrihexagonal"`
+  and `type = "4.6.12"` is an alias for `type = "truncated_trihexagonal"`.
 * The `legend` argument of `patternGrob()` / `grid.pattern()` may now be a non-negative number `s`
   to draw a legend key showing (the centre of) the pattern as it would be drawn in an area
   `s` times the width and height of the key
