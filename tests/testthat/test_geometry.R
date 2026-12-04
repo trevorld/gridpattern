@@ -729,11 +729,12 @@ test_that("get_xy_par() selects the grid points of a pattern matrix entry in row
 		get_xy_par(grid_xy, 1L, m_pat, "hex", 10),
 		list(x = c(10, 30, 15, 10, 30, 15), y = c(1, 1, 2, 3, 3, 4))
 	)
-	# the center row (here row 2) and the row above it aren't offset
+	# the center row (here row 3, the same odd row the pattern matrices are arranged around)
+	# and the row above it aren't offset
 	# but the pairs of rows below and above them are offset half a spacing to the left (and so on)
 	expect_equal(
 		get_xy_par(grid_xy, 1L, m_pat, "elongated_triangle", 10),
-		list(x = c(5, 25, 20, 10, 30, 15), y = c(1, 1, 2, 3, 3, 4))
+		list(x = c(5, 25, 15, 10, 30, 20), y = c(1, 1, 2, 3, 3, 4))
 	)
 	m_pat1 <- matrix(1, nrow = 9L)
 	expect_equal(
@@ -758,6 +759,36 @@ test_that("get_xy_par() selects the grid points of a pattern matrix entry in row
 	# an entry that never occurs
 	expect_equal(get_xy_par(grid_xy, 3L, m_pat, "square", 10), list(x = numeric(0), y = numeric(0)))
 	expect_equal(get_xy_par(grid_xy, 3L, m_pat, "hex", 10), list(x = numeric(0), y = numeric(0)))
+})
+test_that("get_pattern_matrix() centers hex pattern types on the center row of a square grid", {
+	# the center row of a "square" grid may be an even row (unlike those of the other grids)
+	for (nrow in c(5L, 7L, 9L, 11L, 21L, 23L)) {
+		grid_xy <- list(x = seq_len(9L), y = seq_len(nrow))
+		i <- nrow %/% 2L + 1L
+		for (case in list(
+			list("hex", 3L),
+			list("hex2", 4L),
+			list("hex3", 7L),
+			list("hex_skew", 5L)
+		)) {
+			m <- get_pattern_matrix(case[[1L]], case[[2L]], grid_xy, case[[2L]], "square")
+			expect_s3_class(m, "pattern_hex")
+			expect_identical(dim(m), c(nrow, 9L))
+			ref <- get_pattern_matrix(
+				case[[1L]],
+				case[[2L]],
+				list(x = 1:9, y = 1:41),
+				case[[2L]],
+				"square"
+			)
+			expect_identical(
+				unclass(m)[i + -2:2, 5L + -2:2],
+				unclass(ref)[21L + -2:2, 5L + -2:2],
+				info = paste(case[[1L]], nrow)
+			)
+			expect_identical(m[i, 5L], 1L, info = paste(case[[1L]], nrow))
+		}
+	}
 })
 test_that("get_xy_par_within() keeps the rotated grid points within a bounding box (issue #119)", {
 	vpm <- list(x = 50, y = 50, length = 100)

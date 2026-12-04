@@ -122,6 +122,27 @@ test_that("tiling patterns work as expected", {
 	})
 })
 
+test_that("the first of three colors covers the most area", {
+	skip_if_not_installed("vdiffr")
+	skip_on_ci()
+
+	x <- 0.5 + 0.5 * cos(seq(2 * pi / 4, by = 2 * pi / 6, length.out = 6))
+	y <- 0.5 + 0.5 * sin(seq(2 * pi / 4, by = 2 * pi / 6, length.out = 6))
+	gp3 <- gpar(fill = c("yellow", "red", "blue"), col = "black")
+	g.ppt <- function(type) {
+		grid.pattern_polygon_tiling(x, y, angle = 0, type = type, spacing = 0.15, gp = gp3)
+	}
+	vdiffr::expect_doppelganger("rhombitrihexagonal_3_colors", function() {
+		g.ppt("rhombitrihexagonal")
+	})
+	vdiffr::expect_doppelganger("3.3*.3.3**_3_colors", function() {
+		g.ppt("3.3*.3.3**")
+	})
+	vdiffr::expect_doppelganger("6.6*.6.6*_3_colors", function() {
+		g.ppt("6.6*.6.6*")
+	})
+})
+
 test_that("uniform tilings have vertex configuration aliases", {
 	expect_length(polygon_tiling_aliases, 11L)
 	expect_true(all(polygon_tiling_aliases %in% names_polygon_tiling))

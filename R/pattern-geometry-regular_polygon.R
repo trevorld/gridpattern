@@ -194,7 +194,7 @@ create_pattern_regular_polygon_via_sf <- function(
 	if (is.null(params$pattern_type) || is.na(params$pattern_type)) {
 		params$pattern_type <- switch(grid, square = "square", "hex")
 	}
-	m_pat <- get_pattern_matrix(params$pattern_type, params$pattern_subtype, grid_xy, n_par)
+	m_pat <- get_pattern_matrix(params$pattern_type, params$pattern_subtype, grid_xy, n_par, grid)
 
 	gl <- gList()
 	for (i_par in seq(n_par)) {
@@ -257,7 +257,7 @@ create_pattern_regular_polygon_via_sf <- function(
 	gTree(children = gl, name = "regular_polygon")
 }
 
-get_pattern_matrix <- function(type, subtype, grid_xy, n_par) {
+get_pattern_matrix <- function(type, subtype, grid_xy, n_par, grid = "hex") {
 	check_grid_density(grid_xy)
 	nrow <- length(grid_xy$y)
 	ncol <- length(grid_xy$x)
@@ -280,7 +280,16 @@ get_pattern_matrix <- function(type, subtype, grid_xy, n_par) {
 		if (is.null(subtype) || is.na(subtype)) {
 			subtype <- n_par
 		}
-		m_pat <- pattern_hex(type, subtype, nrow = nrow, ncol = ncol)
+		# `pattern_hex()` is arranged around an odd row, which the center row of a "square" grid
+		# needn't be (unlike those of the other grids, see `get_xy_grid()`):
+		# if it is an even row take the middle rows of a matrix with two more rows
+		# (whose center row is the next row and hence an odd row)
+		if (grid == "square" && (nrow %/% 2L + 1L) %% 2L == 0L) {
+			m_pat <- pattern_hex(type, subtype, nrow = nrow + 2L, ncol = ncol)
+			m_pat <- structure(m_pat[seq_len(nrow) + 1L, , drop = FALSE], class = class(m_pat))
+		} else {
+			m_pat <- pattern_hex(type, subtype, nrow = nrow, ncol = ncol)
+		}
 	}
 	m_pat
 }
@@ -304,7 +313,7 @@ get_xy_par <- function(
 	# (the pairs of rows are counted from the center row, which is an odd row (see `get_xy_grid()`),
 	# so which pairs are offset doesn't depend on the number of rows
 	# and the center pair isn't offset so the center element is drawn at the center of the grid)
-	di <- i - (length(grid_xy$y) + 1L) %/% 2L
+	di <- center_offsets(length(grid_xy$y), odd = TRUE)[i]
 	is_offset <- switch(
 		grid,
 		square = FALSE,

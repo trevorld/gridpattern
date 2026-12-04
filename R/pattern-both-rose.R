@@ -142,7 +142,7 @@ create_pattern_rose <- function(params, boundary_df, aspect_ratio, legend = FALS
 	if (is.null(params$pattern_type) || is.na(params$pattern_type)) {
 		params$pattern_type <- switch(grid, square = "square", "hex")
 	}
-	m_pat <- get_pattern_matrix(params$pattern_type, params$pattern_subtype, grid_xy, n_par)
+	m_pat <- get_pattern_matrix(params$pattern_type, params$pattern_subtype, grid_xy, n_par, grid)
 
 	# a rose curve lies within `radius_outer` (<= `radius_max`) of its grid point
 	bbox <- boundary_bbox(boundary_df, margin = radius_max)

@@ -136,7 +136,7 @@ create_pattern_text <- function(params, boundary_df, aspect_ratio, legend = FALS
 	if (is.null(params$pattern_type) || is.na(params$pattern_type)) {
 		params$pattern_type <- switch(grid, square = "square", "hex")
 	}
-	m_pat <- get_pattern_matrix(params$pattern_type, params$pattern_subtype, grid_xy, n_par)
+	m_pat <- get_pattern_matrix(params$pattern_type, params$pattern_subtype, grid_xy, n_par, grid)
 
 	gl <- gList()
 	for (i_par in seq(n_par)) {
