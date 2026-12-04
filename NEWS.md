@@ -136,6 +136,15 @@ New features
 Bug fixes and minor improvements
 --------------------------------
 
+* For three colors the first color of a "polygon_tiling" pattern now covers the most area
+  and the third color the least area for a few more types:
+
+  + The background of `type = "3.3*.3.3**"` and `type = "6.6*.6.6*"` (half of the area) is now the first color
+    (instead of the second color) and the more numerous stars are now the second color (instead of the first color).
+  + The squares of `type = "rhombitrihexagonal"` (the tiling made of hexagons, squares, and triangles
+    previously named "truncated_trihexagonal") are now the first color and its hexagons the second color
+    (instead of the other way around).
+
 * The polygon sizes of a few "polygon_tiling" pattern types now use exact (closed-form) values
   instead of numerically approximated ones:
   `type = "rhombitrihexagonal"`, `type = "truncated_trihexagonal"`, `type = "3.4.6.3.12*"`, and `type = "4.6.4*.6"`.
