@@ -25,7 +25,7 @@ test_that("tiling patterns work as expected", {
 		g.ppt("pythagorean", gp = gp2)
 	})
 	vdiffr::expect_doppelganger("rhombitrihexagonal_tiling", function() {
-		g.ppt("rhombitrihexagonal", gp = gp3)
+		g.ppt("rhombitrihexagonal", gp = gp2)
 	})
 	vdiffr::expect_doppelganger("rhombille", function() {
 		g.ppt("rhombille", gp = gp3)
@@ -52,7 +52,7 @@ test_that("tiling patterns work as expected", {
 		g.ppt("truncated_hexagonal", gp = gp3)
 	})
 	vdiffr::expect_doppelganger("trunc_trihex_tiling", function() {
-		g.ppt("truncated_trihexagonal", gp = gp2)
+		g.ppt("truncated_trihexagonal", gp = gp3)
 	})
 	vdiffr::expect_doppelganger("trunc_square_tiling", function() {
 		g.ppt("truncated_square", gp = gp3)

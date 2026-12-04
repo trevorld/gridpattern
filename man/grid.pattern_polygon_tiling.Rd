@@ -100,17 +100,16 @@ We support the following polygon tiling \code{type}s:
 \item{\code{hexagonal}}{Creates a hexagonal tiling made of hexagons.}
 \item{\code{pythagorean}}{Creates a Pythagorean tiling made of squares of two different sizes.}
 \item{\code{rhombille}}{Creates a rhombille tiling made of rhombi.}
-\item{\code{rhombitrihexagonal}}{Creates a rhombitrihexagonal tiling made out of
-dodecagons, hexagons, and squares.}
+\item{\code{rhombitrihexagonal}}{Creates a rhombitrihexagonal tiling made of hexagons, squares, and triangles.}
 \item{\code{snub_square}}{Creates a snub square tiling made of squares and triangles.}
 \item{\code{snub_trihexagonal}}{Creates a snub trihexagonal tiling made of hexagons and triangles.}
 \item{\code{square}}{Creates a square tiling made of squares.}
 \item{\code{tetrakis_square}}{Creates a tetrakis square tiling made of isosceles right triangles.}
 \item{\code{triangular}}{Creates a triangular tiling made of equilateral triangles.}
 \item{\code{trihexagonal}}{Creates a trihexagonal tiling made of hexagons and triangles.}
-\item{\code{truncated_square}}{Creates a truncated square tiling made of octagons and squares.}
 \item{\code{truncated_hexagonal}}{Creates a truncated hexagonal tiling made of dodecagons and triangles.}
-\item{\code{truncated_trihexagonal}}{Creates a truncated trihexagonal tiling made of hexagons, squares, and triangles.}
+\item{\code{truncated_square}}{Creates a truncated square tiling made of octagons and squares.}
+\item{\code{truncated_trihexagonal}}{Creates a truncated trihexagonal tiling made of dodecagons, hexagons, and squares.}
 \item{\verb{2*.2**.2*.2**}}{Creates a polygon tiling made of rhombi.}
 \item{\verb{2**.3**.12*}}{Creates a polygon tiling made of rhombi, triangles, and twelve-pointed stars.}
 \item{\verb{3.3.3.3**}}{Creates a polygon tiling made of triangles.}
