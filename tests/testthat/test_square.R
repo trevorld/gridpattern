@@ -67,6 +67,15 @@ test_that("pattern matrices are integer matrices and reject zero elements", {
 		expect_error(pattern_square(type, 0L), "n >= 1L")
 	}
 	expect_error(pattern_hex("hex_skew", 0L), "n >= 1L")
+	# a "square_tiling" arranges one to four elements ("square" falls back on "diagonal" for more)
+	for (type in c("square", "square_tiling")) {
+		expect_error(pattern_square(type, 0L), "one to four elements")
+	}
+	expect_error(pattern_square("square_tiling", 5L), "one to four elements")
+	expect_identical(
+		unclass(pattern_square("square", 5L, 3L, 3L)),
+		unclass(pattern_square("diagonal", 5L, 3L, 3L))
+	)
 	# matrices with no rows and / or no columns
 	for (dims in list(c(0L, 0L), c(0L, 3L), c(3L, 0L))) {
 		for (type in c(names_square, names_weave)) {

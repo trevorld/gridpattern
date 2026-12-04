@@ -150,6 +150,10 @@ Bug fixes and minor improvements
   `type = "rhombitrihexagonal"`, `type = "truncated_trihexagonal"`, `type = "3.4.6.3.12*"`, and `type = "4.6.4*.6"`.
   The differences are slight.
 
+* `pattern_square()` now throws an error for a "square_tiling" `subtype` that is a single integer
+  less than one or greater than four (and for a "square" `subtype` less than one)
+  instead of returning a matrix filled with that integer.
+
 * Resolving pattern names (e.g. by `patternGrob()`) and `registered_patterns()` / `conflicting_patterns()`
   are faster when many patterns are registered
   (e.g. both are about 20 times faster with 1000 registered patterns).

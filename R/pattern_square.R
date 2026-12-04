@@ -176,6 +176,9 @@ pattern_square_tiling <- function(subtype, nrow, ncol) {
 	}
 	m <- matrix(1L, nrow = nrow, ncol = ncol)
 	n <- as.integer(subtype)
+	if (length(n) == 1L && (n < 1L || n > 4L)) {
+		abort("A \"square_tiling\" pattern arranges one to four elements")
+	}
 	if (all(n == 1L)) {
 		return(m)
 	}
