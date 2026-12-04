@@ -65,11 +65,6 @@ Breaking Changes
   so the top row of the tile is now drawn on the center row (and every other row from it).
   Tilings with different shapes on alternate rows of a "hex" or "elongated_triangle" grid
   should swap the rows of their tile e.g. the elongated triangular tiling's `subtype = "3412"` is now `subtype = "1234"`.
-* The "polygon_tiling" pattern `type` names "rhombitrihexagonal" and "truncated_trihexagonal" were swapped
-  to match their usual names:
-  `type = "rhombitrihexagonal"` now draws the tiling made of hexagons, squares, and triangles (3.4.6.4) and
-  `type = "truncated_trihexagonal"` now draws the tiling made of dodecagons, hexagons, and squares (4.6.12).
-  Use the other name to restore the previous appearance.
 
 New features
 ------------
@@ -136,19 +131,24 @@ New features
 Bug fixes and minor improvements
 --------------------------------
 
-* For three colors the first color of a "polygon_tiling" pattern now covers the most area
-  and the third color the least area for a few more types:
+* "polygon_tiling" pattern fixes:
 
-  + The background of `type = "3.3*.3.3**"` and `type = "6.6*.6.6*"` (half of the area) is now the first color
-    (instead of the second color) and the more numerous stars are now the second color (instead of the first color).
-  + The squares of `type = "rhombitrihexagonal"` (the tiling made of hexagons, squares, and triangles
-    previously named "truncated_trihexagonal") are now the first color and its hexagons the second color
-    (instead of the other way around).
+  + For three colors the first color now covers the most area and the third color the least area for a few more types:
 
-* The polygon sizes of a few "polygon_tiling" pattern types now use exact (closed-form) values
-  instead of numerically approximated ones:
-  `type = "rhombitrihexagonal"`, `type = "truncated_trihexagonal"`, `type = "3.4.6.3.12*"`, and `type = "4.6.4*.6"`.
-  The differences are slight.
+    - The background of `type = "3.3*.3.3**"` and `type = "6.6*.6.6*"` (half of the area) is now the first color
+      (instead of the second color) and the more numerous stars are now the second color (instead of the first color).
+    - The squares of `type = "rhombitrihexagonal"` (the tiling made of hexagons, squares, and triangles
+      previously named "truncated_trihexagonal") are now the first color and its hexagons the second color
+      (instead of the other way around).
+
+  + The polygon sizes of a few "polygon_tiling" pattern types now use exact (closed-form) values
+    instead of numerically approximated ones:
+    `type = "rhombitrihexagonal"`, `type = "truncated_trihexagonal"`, `type = "3.4.6.3.12*"`, and `type = "4.6.4*.6"`.
+    The differences are slight.
+
+  + The "polygon_tiling" pattern `type` names "rhombitrihexagonal" and "truncated_trihexagonal" were swapped to match their usual names:
+    `type = "rhombitrihexagonal"` now draws the tiling made of hexagons, squares, and triangles (3.4.6.4) and
+    `type = "truncated_trihexagonal"` now draws the tiling made of dodecagons, hexagons, and squares (4.6.12).
 
 * `pattern_square()` now throws an error for a "square_tiling" `subtype` that is a single integer
   less than one or greater than four (and for a "square" `subtype` less than one)
@@ -185,8 +185,7 @@ Bug fixes and minor improvements
   or else `grDevices::png()` which on Windows always uses GDI,
   on macOS uses Quartz (which only supports clipping paths in R >= 4.3.0 and alpha masks in R >= 4.5.0),
   and elsewhere doesn't use Cairo if R lacks Pango (`getOption("bitmapType")` is then `"Xlib"`).
-* `grid::grobCoords()` of a `patternGrob()` is now the coordinates of its boundary
-  (without building the pattern).
+* `grid::grobCoords()` of a `patternGrob()` is now the coordinates of its boundary (without building the pattern).
 * The "hatch" pattern types drawn by other patterns
   (e.g. "or" circles, "olive", "proper" waves, Goodman "steel" and "copper", and Unicode "cendree" checkers)
   now pass on `pattern_units`, `pattern_xoffset`, and `pattern_yoffset`.
