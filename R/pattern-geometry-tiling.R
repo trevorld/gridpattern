@@ -5,24 +5,25 @@
 #'
 #' `grid.pattern_polygon_tiling()` supports 1, 2, or 3 `fill` colors with the first colors (weakly)
 #'  covering a larger area.  Size of the pattern is controlled by `spacing`.
-#'  We support the following polygon tiling `type`s:
+#'  We support the following polygon tiling `type`s
+#'  (the eleven uniform tilings by regular polygons may also be specified by their vertex configuration):
 #'
 #' \describe{
-#' \item{`elongated_triangular`}{Creates an elongated triangular tiling made of squares and triangles.}
+#' \item{`elongated_triangular`}{Creates an elongated triangular tiling made of squares and triangles (alias `3.3.3.4.4`).}
 #' \item{`herringbone`}{Creates a herringbone tiling made of rectangles.}
-#' \item{`hexagonal`}{Creates a hexagonal tiling made of hexagons.}
+#' \item{`hexagonal`}{Creates a hexagonal tiling made of hexagons (alias `6.6.6`).}
 #' \item{`pythagorean`}{Creates a Pythagorean tiling made of squares of two different sizes.}
 #' \item{`rhombille`}{Creates a rhombille tiling made of rhombi.}
-#' \item{`rhombitrihexagonal`}{Creates a rhombitrihexagonal tiling made of hexagons, squares, and triangles.}
-#' \item{`snub_square`}{Creates a snub square tiling made of squares and triangles.}
-#' \item{`snub_trihexagonal`}{Creates a snub trihexagonal tiling made of hexagons and triangles.}
-#' \item{`square`}{Creates a square tiling made of squares.}
+#' \item{`rhombitrihexagonal`}{Creates a rhombitrihexagonal tiling made of hexagons, squares, and triangles (alias `3.4.6.4`).}
+#' \item{`snub_square`}{Creates a snub square tiling made of squares and triangles (alias `3.3.4.3.4`).}
+#' \item{`snub_trihexagonal`}{Creates a snub trihexagonal tiling made of hexagons and triangles (alias `3.3.3.3.6`).}
+#' \item{`square`}{Creates a square tiling made of squares (alias `4.4.4.4`).}
 #' \item{`tetrakis_square`}{Creates a tetrakis square tiling made of isosceles right triangles.}
-#' \item{`triangular`}{Creates a triangular tiling made of equilateral triangles.}
-#' \item{`trihexagonal`}{Creates a trihexagonal tiling made of hexagons and triangles.}
-#' \item{`truncated_hexagonal`}{Creates a truncated hexagonal tiling made of dodecagons and triangles.}
-#' \item{`truncated_square`}{Creates a truncated square tiling made of octagons and squares.}
-#' \item{`truncated_trihexagonal`}{Creates a truncated trihexagonal tiling made of dodecagons, hexagons, and squares.}
+#' \item{`triangular`}{Creates a triangular tiling made of equilateral triangles (alias `3.3.3.3.3.3`).}
+#' \item{`trihexagonal`}{Creates a trihexagonal tiling made of hexagons and triangles (alias `3.6.3.6`).}
+#' \item{`truncated_hexagonal`}{Creates a truncated hexagonal tiling made of dodecagons and triangles (alias `3.12.12`).}
+#' \item{`truncated_square`}{Creates a truncated square tiling made of octagons and squares (alias `4.8.8`).}
+#' \item{`truncated_trihexagonal`}{Creates a truncated trihexagonal tiling made of dodecagons, hexagons, and squares (alias `4.6.12`).}
 #' \item{`2*.2**.2*.2**`}{Creates a polygon tiling made of rhombi.}
 #' \item{`2**.3**.12*`}{Creates a polygon tiling made of rhombi, triangles, and twelve-pointed stars.}
 #' \item{`3.3.3.3**`}{Creates a polygon tiling made of triangles.}
@@ -172,8 +173,26 @@ names_polygon_tiling <- c(
 	"18.18.3*"
 )
 
+# vertex configuration aliases of the eleven uniform tilings by regular polygons
+polygon_tiling_aliases <- c(
+	`3.3.3.4.4` = "elongated_triangular",
+	`6.6.6` = "hexagonal",
+	`3.4.6.4` = "rhombitrihexagonal",
+	`3.3.4.3.4` = "snub_square",
+	`3.3.3.3.6` = "snub_trihexagonal",
+	`4.4.4.4` = "square",
+	`3.3.3.3.3.3` = "triangular",
+	`3.6.3.6` = "trihexagonal",
+	`3.12.12` = "truncated_hexagonal",
+	`4.8.8` = "truncated_square",
+	`4.6.12` = "truncated_trihexagonal"
+)
+
 create_pattern_polygon_tiling <- function(params, boundary_df, aspect_ratio, legend = FALSE) {
 	type <- tolower(params$pattern_type)
+	if (type %in% names(polygon_tiling_aliases)) {
+		type <- polygon_tiling_aliases[[type]]
+	}
 
 	xyi <- boundary_df
 

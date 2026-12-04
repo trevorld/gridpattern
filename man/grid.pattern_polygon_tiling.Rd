@@ -92,24 +92,25 @@ A grid grob object invisibly.  If \code{draw} is \code{TRUE} then also draws to 
 \details{
 \code{grid.pattern_polygon_tiling()} supports 1, 2, or 3 \code{fill} colors with the first colors (weakly)
 covering a larger area.  Size of the pattern is controlled by \code{spacing}.
-We support the following polygon tiling \code{type}s:
+We support the following polygon tiling \code{type}s
+(the eleven uniform tilings by regular polygons may also be specified by their vertex configuration):
 
 \describe{
-\item{\code{elongated_triangular}}{Creates an elongated triangular tiling made of squares and triangles.}
+\item{\code{elongated_triangular}}{Creates an elongated triangular tiling made of squares and triangles (alias \verb{3.3.3.4.4}).}
 \item{\code{herringbone}}{Creates a herringbone tiling made of rectangles.}
-\item{\code{hexagonal}}{Creates a hexagonal tiling made of hexagons.}
+\item{\code{hexagonal}}{Creates a hexagonal tiling made of hexagons (alias \verb{6.6.6}).}
 \item{\code{pythagorean}}{Creates a Pythagorean tiling made of squares of two different sizes.}
 \item{\code{rhombille}}{Creates a rhombille tiling made of rhombi.}
-\item{\code{rhombitrihexagonal}}{Creates a rhombitrihexagonal tiling made of hexagons, squares, and triangles.}
-\item{\code{snub_square}}{Creates a snub square tiling made of squares and triangles.}
-\item{\code{snub_trihexagonal}}{Creates a snub trihexagonal tiling made of hexagons and triangles.}
-\item{\code{square}}{Creates a square tiling made of squares.}
+\item{\code{rhombitrihexagonal}}{Creates a rhombitrihexagonal tiling made of hexagons, squares, and triangles (alias \verb{3.4.6.4}).}
+\item{\code{snub_square}}{Creates a snub square tiling made of squares and triangles (alias \verb{3.3.4.3.4}).}
+\item{\code{snub_trihexagonal}}{Creates a snub trihexagonal tiling made of hexagons and triangles (alias \verb{3.3.3.3.6}).}
+\item{\code{square}}{Creates a square tiling made of squares (alias \verb{4.4.4.4}).}
 \item{\code{tetrakis_square}}{Creates a tetrakis square tiling made of isosceles right triangles.}
-\item{\code{triangular}}{Creates a triangular tiling made of equilateral triangles.}
-\item{\code{trihexagonal}}{Creates a trihexagonal tiling made of hexagons and triangles.}
-\item{\code{truncated_hexagonal}}{Creates a truncated hexagonal tiling made of dodecagons and triangles.}
-\item{\code{truncated_square}}{Creates a truncated square tiling made of octagons and squares.}
-\item{\code{truncated_trihexagonal}}{Creates a truncated trihexagonal tiling made of dodecagons, hexagons, and squares.}
+\item{\code{triangular}}{Creates a triangular tiling made of equilateral triangles (alias \verb{3.3.3.3.3.3}).}
+\item{\code{trihexagonal}}{Creates a trihexagonal tiling made of hexagons and triangles (alias \verb{3.6.3.6}).}
+\item{\code{truncated_hexagonal}}{Creates a truncated hexagonal tiling made of dodecagons and triangles (alias \verb{3.12.12}).}
+\item{\code{truncated_square}}{Creates a truncated square tiling made of octagons and squares (alias \verb{4.8.8}).}
+\item{\code{truncated_trihexagonal}}{Creates a truncated trihexagonal tiling made of dodecagons, hexagons, and squares (alias \verb{4.6.12}).}
 \item{\verb{2*.2**.2*.2**}}{Creates a polygon tiling made of rhombi.}
 \item{\verb{2**.3**.12*}}{Creates a polygon tiling made of rhombi, triangles, and twelve-pointed stars.}
 \item{\verb{3.3.3.3**}}{Creates a polygon tiling made of triangles.}

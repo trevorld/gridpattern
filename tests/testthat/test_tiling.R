@@ -121,3 +121,15 @@ test_that("tiling patterns work as expected", {
 		g.ppt("18.18.3*", gp = gp2)
 	})
 })
+
+test_that("uniform tilings have vertex configuration aliases", {
+	expect_length(polygon_tiling_aliases, 11L)
+	expect_true(all(polygon_tiling_aliases %in% names_polygon_tiling))
+	expect_false(any(names(polygon_tiling_aliases) %in% names_polygon_tiling))
+
+	local_temp_dev()
+	for (type in names(polygon_tiling_aliases)) {
+		expect_no_error(grid.pattern_polygon_tiling(type = type))
+	}
+	expect_error(grid.pattern_polygon_tiling(type = "3.4.6.5"), "Don't know how to do tiling")
+})
