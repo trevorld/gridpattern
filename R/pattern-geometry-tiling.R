@@ -897,8 +897,9 @@ create_3.3_30.3.3_30_tiling <- function(xyi, gp, spacing, units, angle) {
 		gp_star$fill <- gp$fill[1L]
 		gp_bg$fill <- gp$fill[2L]
 	} else if (n_col == 3L) {
-		gp_star$fill <- gp$fill[c(3L, 1L)]
-		gp_bg$fill <- gp$fill[2L]
+		# the background covers 1/2 of the area and the stars cover 1/3 and 1/6 of the area
+		gp_star$fill <- gp$fill[c(3L, 2L)]
+		gp_bg$fill <- gp$fill[1L]
 	}
 	bg <- polygonGrob(
 		xyi$x,
@@ -969,8 +970,9 @@ create_6.6_60.6.6_60_tiling <- function(xyi, gp, spacing, units, angle) {
 		gp_star$fill <- gp$fill[1L]
 		gp_bg$fill <- gp$fill[2L]
 	} else if (n_col == 3L) {
-		gp_star$fill <- gp$fill[c(3L, 1L)]
-		gp_bg$fill <- gp$fill[2L]
+		# the background covers 1/2 of the area and the stars cover 1/3 and 1/6 of the area
+		gp_star$fill <- gp$fill[c(3L, 2L)]
+		gp_bg$fill <- gp$fill[1L]
 	}
 	bg <- polygonGrob(
 		xyi$x,
@@ -1835,8 +1837,9 @@ create_rhombitrihexagonal_tiling <- function(xyi, gp, spacing, units, angle) {
 		gp_sq$fill <- gp$fill[2L]
 		gp_hx$fill <- gp$fill[1L]
 	} else if (n_col == 3L) {
-		gp_sq$fill <- gp$fill[2L]
-		gp_hx$fill <- gp$fill[1L]
+		# the squares cover more area (46.4%) than the hexagons (40.2%) and the triangles (13.4%)
+		gp_sq$fill <- gp$fill[1L]
+		gp_hx$fill <- gp$fill[2L]
 	}
 	# triangles
 	bg <- polygonGrob(
