@@ -12,6 +12,7 @@
 * [Using these patterns with the "ggpattern" package](#ggpattern)
 * [Using these patterns with the "ggplot2" package](#ggplot2)
 * [Using these patterns with the "piecepackr" package](#piecepackr)
+* [Other packages that register patterns](#third-party)
 
 ## <a name="overview">Overview</a>
 
@@ -262,3 +263,16 @@ df <- tibble::tibble(piece_side = c("board_face", rep_len("bit_back", 24L)),
 
 pmap_piece(df, cfg=checkers1, default.units="in")
 ```
+
+## <a name="third-party">Other packages that register patterns</a>
+
+Other packages can provide their own patterns for use with `grid.pattern()` / `patternGrob()` / `patternFill()` (and hence `{ggpattern}`) by [registering them](https://trevorldavis.com/R/gridpattern/dev/articles/developing-patterns.html#package-registration) with `{gridpattern}`.
+Once such a package is loaded its patterns can be used by name (or by their qualified name `"pkg::name"`) and `registered_patterns()` lists all the currently available patterns and which package registers each of them.
+Packages known to register such patterns include:
+
+* [deeptime](https://williamgearty.com/deeptime/) registers a "geo" pattern
+  that draws the geologic patterns of the [FGDC Digital Cartographic Standard for Geologic Map Symbolization](https://ngmdb.usgs.gov/fgdc_gds/geolsymstd.php)
+  (the `pattern_type` is the FGDC pattern code e.g. `"607"` for a sandstone).
+* [ggCheysson](https://friendly.github.io/ggCheysson/) (>= 1.2.0) registers several patterns that recreate the hatched fills Émile Cheysson used in the *Albums de Statistique Graphique* (one pattern for each element of each of its pattern palettes e.g. `"1886_28-1"`).
+
+If your package registers patterns please [open an issue](https://github.com/trevorld/gridpattern/issues) so we can list it here.
