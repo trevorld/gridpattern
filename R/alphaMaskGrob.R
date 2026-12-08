@@ -92,7 +92,8 @@ makeContent.alpha_mask <- function(x) {
 		use_R4.1_masks <- as.logical(use_R4.1_masks)
 	}
 
-	res <- if (is_unset_res(x$res)) default_res() else x$res
+	# (only the raster fallback uses (and so checks) the resolution)
+	res <- if (use_R4.1_masks) NULL else raster_res(x$res)
 
 	if (use_R4.1_masks) {
 		grob <- grobTree(x$maskee, vp = vport(mask = x$masker), name = "alpha_mask")
@@ -144,9 +145,13 @@ full_region <- function() {
 	list(x = 0, y = 0, width = 1, height = 1)
 }
 
-# Returns `NULL` if `grob` doesn't overlap the viewport.
+# Returns `NULL` if `grob` doesn't overlap the viewport
+# or if the raster would be empty (e.g. a viewport thinner than half a pixel).
 # A masker's strokes (unlike a clipper's) also count so pad by (half) their widths.
 raster_region <- function(grob, res, stroke = FALSE) {
+	if (is_empty_region(full_region(), res)) {
+		return(NULL)
+	}
 	# `forceGrob()` runs any `makeContent()` (a no-op for an already forced grob)
 	# so its children's line widths (and points) are also seen
 	bbox <- tryCatch(grob_bbox(forceGrob(grob)), error = function(e) NULL)
@@ -170,12 +175,21 @@ raster_region <- function(grob, res, stroke = FALSE) {
 	if (x1 <= x0 || y1 <= y0) {
 		return(NULL)
 	}
-	list(
+	region <- list(
 		x = x0 / vp_width,
 		y = y0 / vp_height,
 		width = (x1 - x0) / vp_width,
 		height = (y1 - y0) / vp_height
 	)
+	# (e.g. a sliver left of a viewport whose width isn't a whole number of pixels)
+	if (is_empty_region(region, res)) NULL else region
+}
+
+# whether the raster of `region` of the current viewport at `res` wouldn't have any pixels
+# (also if the viewport has a zero or negative width or height)
+is_empty_region <- function(region, res) {
+	px <- region_pixels(region, res)
+	!isTRUE(px$width >= 1 && px$height >= 1)
 }
 
 # bounding box (in inches from the bottom left of the current viewport) of what `grob` draws

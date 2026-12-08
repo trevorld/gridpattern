@@ -82,7 +82,8 @@ makeContent.clipping_path <- function(x) {
 		use_R4.1_clipping <- as.logical(use_R4.1_clipping)
 	}
 
-	res <- if (is_unset_res(x$res)) default_res() else x$res
+	# (only the raster fallback uses (and so checks) the resolution)
+	res <- if (use_R4.1_clipping) NULL else raster_res(x$res)
 
 	if (use_R4.1_clipping) {
 		grob <- grobTree(x$clippee, vp = viewport(clip = x$clipper), name = "clip")

@@ -322,6 +322,86 @@ test_that("`grobCoords()` of a pattern is its boundary", {
 	)
 })
 
+test_that("the raster fallbacks of masks and clipping paths check their `res`", {
+	local_temp_dev()
+	box <- rectGrob()
+	expect_res_error <- function(res, regexp) {
+		masked <- alphaMaskGrob(box, box, use_R4.1_masks = FALSE, res = res)
+		expect_error(makeContent(masked), regexp)
+		clipped <- clippingPathGrob(box, box, use_R4.1_clipping = FALSE, res = res)
+		expect_error(makeContent(clipped), regexp)
+	}
+	for (res in list(0, -72, Inf, c(72, 96), "72")) {
+		expect_res_error(res, "`res` must be a single positive number")
+	}
+	# an unset `res` is the `ggpattern_res` option
+	withr::local_options(ggpattern_res = 0)
+	for (res in list(NULL, NA)) {
+		expect_res_error(res, "ggpattern_res.*must be a single positive number")
+	}
+	# native masks and clipping paths don't use a resolution
+	expect_no_error(makeContent(alphaMaskGrob(box, box, use_R4.1_masks = TRUE)))
+	expect_no_error(makeContent(clippingPathGrob(box, box, use_R4.1_clipping = TRUE, res = 0)))
+})
+
+test_that("raster fallbacks draw nothing instead of erroring if their raster would be empty (issue #147)", {
+	local_temp_dev() # `pdf(NULL)`
+	box <- rectGrob(width = unit(2, "cm"), height = unit(1, "cm"), gp = gpar(fill = "blue"))
+	points <- pointsGrob(0.5, 0.5) # (the whole viewport is rasterised)
+	png_devices <- list(NULL)
+	if (all(capabilities(c("cairo", "png")))) {
+		png_devices <- c(png_devices, list(grDevices::png, png_cairo))
+	}
+	draws_raster <- function(grob) {
+		expect_no_error(grid.draw(grob))
+		inherits(grid.force(grob)$children[[1L]], "rastergrob")
+	}
+	sizes <- list(unit(0, "cm"), unit(-0.5, "bigpts"), unit(0.25, "bigpts"), unit(2, "in"))
+	for (width in sizes) {
+		for (height in sizes) {
+			# (thinner than half a pixel at the default resolution)
+			empty <- min(convertUnit(unit.c(width, height), "bigpts", valueOnly = TRUE)) < 0.4
+			pushViewport(viewport(width = width, height = height))
+			for (png_device in png_devices) {
+				for (grob in list(box, points)) {
+					masked <- alphaMaskGrob(
+						box,
+						grob,
+						use_R4.1_masks = FALSE,
+						png_device = png_device
+					)
+					expect_equal(draws_raster(masked), !empty)
+					clipped <- clippingPathGrob(
+						box,
+						grob,
+						use_R4.1_clipping = FALSE,
+						png_device = png_device
+					)
+					expect_equal(draws_raster(clipped), !empty)
+				}
+			}
+			popViewport()
+		}
+	}
+	skip_if(getRversion() < "4.2.0") # the bounding box of the masker / clipper and filling "text" grobs
+	# the (padded) masker only overlaps the sliver of a pixel left over
+	# by a viewport whose width isn't a whole number of pixels
+	pushViewport(viewport(width = unit(100.3, "bigpts"), height = unit(1, "in")))
+	sliver <- rectGrob(
+		x = unit(1, "npc") + unit(1.8, "bigpts"),
+		width = unit(1, "bigpts"),
+		just = "left"
+	)
+	expect_null(raster_region(sliver, 72))
+	expect_false(draws_raster(clippingPathGrob(box, sliver, use_R4.1_clipping = FALSE, res = 72)))
+	popViewport()
+	# the mask of a numeric legend key is drawn in the key's viewport (not the zoomed one)
+	pushViewport(viewport(width = unit(0.3, "bigpts"), height = unit(2, "in")))
+	key <- as.patternGrob(textGrob("hello"), "stripe", use_R4.1_masks = FALSE, legend = 6)
+	expect_no_error(grid.draw(key))
+	popViewport()
+})
+
 test_that("raster fallbacks only rasterise the bounding box of the masker / clipper", {
 	withr::local_preserve_seed() # building the "plasma" pattern uses the RNG
 	skip_if_not_installed("ragg")
