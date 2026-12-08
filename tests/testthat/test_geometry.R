@@ -9,6 +9,10 @@ expect_pattern_error <- function(grob, ...) {
 # (a numeric `legend` key computes its pattern within its own zoomed viewport)
 pattern_content_grob <- function(pattern, ...) {
 	grob <- grid.pattern(c(0, 1, 1, 0), c(0, 0, 1, 1), pattern = pattern, draw = FALSE, ...)
+	grob_content(grob)
+}
+# the grob a pattern `grob` draws in the current viewport
+grob_content <- function(grob) {
 	content <- makeContent(grob)$children[[1L]]
 	if (inherits(content, "pattern_legend")) {
 		pushViewport(content$vp)
@@ -893,6 +897,51 @@ test_that("patterns draw nothing instead of erroring in a viewport thinner than 
 	# a numeric legend key is drawn in a viewport zoomed `legend` times (which is also degenerate)
 	expect_null_patterns(unit(0, "bigpts"), unit(2, "in"), legend = 2)
 	expect_null_patterns(unit(-2, "in"), unit(0.25, "bigpts"), legend = 2)
+	# (but not if only the key is thinner than a pixel)
+	pushViewport(viewport(width = unit(0.6, "bigpts"), height = unit(2, "in")))
+	expect_false(draws_nothing(pattern_content_grob("stripe", legend = 3)))
+	expect_true(draws_nothing(pattern_content_grob("stripe", legend = 1)))
+	popViewport()
+})
+test_that("patterns draw nothing instead of erroring for an absolute boundary in a degenerate viewport (issue #132)", {
+	skip_if(getRversion() < "4.2.0") # filling "roundrect", "circle", and "text" grobs
+	local_temp_dev()
+	# absolute units can't be converted to "npc" in a zero-dimension viewport
+	# (e.g. the box of a {ggplot2} label) so the boundary mustn't be measured there
+	x <- unit(c(-1, 1, 1, -1), "cm")
+	y <- unit(c(-0.5, -0.5, 0.5, 0.5), "cm")
+	w <- unit(2, "cm")
+	h <- unit(1, "cm")
+	grobs <- list(
+		patternGrob("stripe", x, y),
+		patternGrob("stripe", x, y, legend = 2),
+		as.patternGrob(polygonGrob(x, y), "stripe"),
+		as.patternGrob(rectGrob(width = w, height = h), "stripe"),
+		as.patternGrob(roundrectGrob(width = w, height = h), "stripe"),
+		as.patternGrob(circleGrob(r = h), "stripe"),
+		as.patternGrob(pathGrob(x, y), "stripe")
+	)
+	# (a masked boundary: its mask isn't built in a degenerate viewport)
+	masked <- as.patternGrob(textGrob("hello"), "stripe", use_R4.1_masks = FALSE)
+	box <- roundrectGrob(width = w, height = h, gp = gpar(fill = "white"))
+	# (nor in a mirrored or thin one)
+	sizes <- list(unit(0, "cm"), unit(-0.5, "bigpts"), unit(0.25, "bigpts"), unit(2, "in"))
+	for (width in sizes) {
+		for (height in sizes) {
+			size <- min(convertUnit(unit.c(width, height), "in", valueOnly = TRUE))
+			degenerate <- size < 1 / device_res()
+			pushViewport(viewport(width = width, height = height))
+			for (grob in grobs) {
+				expect_equal(draws_nothing(grob_content(grob)), degenerate)
+			}
+			expect_equal(inherits(grob_content(masked), "null"), degenerate)
+			if (degenerate) {
+				expect_no_error(grid.draw(with_pattern(box, pattern = "stripe")))
+				expect_no_error(grid.draw(with_pattern(box, pattern = "stripe", delay = TRUE)))
+			}
+			popViewport()
+		}
+	}
 })
 test_that("regular polygons draw in a boundary too narrow for any interior polygon", {
 	# (no interior points: `sf::st_intersection()` returns an empty geometry collection)

@@ -19,6 +19,12 @@ rep_len_fill <- function(x, length.out) {
 	}
 }
 
+# whether the current viewport (with measurements `vpm` in inches) zoomed `zoom` times
+# is thinner than a device pixel (or mirrored i.e. a negative width or height)
+is_degenerate_viewport <- function(vpm = get_vp_measurements("in"), zoom = 1) {
+	!isTRUE(zoom * min(vpm$width, vpm$height) >= 1 / device_res())
+}
+
 # get width, height, length, and center cooordinates of the viewport in `units` units
 get_vp_measurements <- function(units = "bigpts") {
 	width <- convertWidth(unit(1, "npc"), units, valueOnly = TRUE)

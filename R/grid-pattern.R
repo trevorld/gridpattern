@@ -346,6 +346,19 @@ makeContent.pattern <- function(x) {
 	# needs to be called within active graphics device to guess R4.1 capabilities
 	params <- get_R4.1_params(params)
 
+	# a numeric legend key draws the pattern in a viewport `legend * pattern_key_scale_factor` times
+	# larger than the key (and centred on it) so all relative lengths (spacing, offsets, amplitudes, ...)
+	# scale together while absolute sizes (linewidth, fontsize, "cm" units) don't
+	# (`complete_params()` instead zooms the pattern's absolute `key_scaling` parameters by `pattern_key_scale_factor`)
+	s <- if (key_zoom) legend * params$pattern_key_scale_factor else legend
+
+	# `pattern_content()` draws nothing in a degenerate (possibly zoomed) viewport
+	# so don't measure the boundary: grid can't convert absolute units to "npc"
+	# in a zero-dimension viewport ("Viewport has zero dimension(s)", issue #132)
+	if (is_degenerate_viewport(zoom = if (s > 0) s else 1)) {
+		return(setChildren(x, gList(nullGrob(name = "pattern_degenerate_viewport"))))
+	}
+
 	if (is.null(x$boundary)) {
 		xp <- convertX(x$x, "npc", valueOnly = TRUE)
 		yp <- convertY(x$y, "npc", valueOnly = TRUE)
@@ -363,11 +376,6 @@ makeContent.pattern <- function(x) {
 		masker <- boundary$masker
 	}
 
-	# a numeric legend key draws the pattern in a viewport `legend * pattern_key_scale_factor` times
-	# larger than the key (and centred on it) so all relative lengths (spacing, offsets, amplitudes, ...)
-	# scale together while absolute sizes (linewidth, fontsize, "cm" units) don't
-	# (`complete_params()` instead zooms the pattern's absolute `key_scaling` parameters by `pattern_key_scale_factor`)
-	s <- if (key_zoom) legend * params$pattern_key_scale_factor else legend
 	# a numeric legend key's default resolution is also `s` times larger
 	# so pixel-based patterns (e.g. "ambient", "magick") resemble those in the (`s` times larger) plot panels
 	# (but a `masker` is drawn in this (key) viewport so its raster fallback keeps the unzoomed resolution)
@@ -447,7 +455,7 @@ pattern_content <- function(entry, params, xp, yp, id, legend) {
 	# Nor do we draw in a mirrored viewport (a negative width or height, almost always a layout overflow)
 	# where relative units like "snpc" convert to negative lengths.
 	vpm <- get_vp_measurements("in")
-	if (!isTRUE(min(vpm$width, vpm$height) >= 1 / device_res())) {
+	if (is_degenerate_viewport(vpm)) {
 		return(nullGrob(name = "pattern_degenerate_viewport"))
 	}
 
