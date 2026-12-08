@@ -209,6 +209,10 @@ Bug fixes and minor improvements
   e.g. a `{ggpattern}` panel squeezed to nothing (or beyond) by a wide legend in a small plot pane (#119).
   Previously the geometry patterns threw `invalid '(to - from)/by'` or `wrong sign in 'by' argument`
   (their default "snpc" spacing was zero or negative) and the "plasma" pattern threw `the dims contain negative values`.
+  A boundary in absolute units (e.g. "cm") also threw `Viewport has zero dimension(s)`
+  in a viewport with a zero width or height (#132).
+  Note such a boundary may be visible in such a thin, zero-dimension, or mirrored viewport
+  (e.g. the box of a `{ggplot2}` label) but it is not (yet) filled with a pattern there.
 * The patterns with a two-dimensional grid ("circle", "regular_polygon", "rose", "text", "weave",
   and the hatch types they draw e.g. "cendree") now draw nothing (a `grid::nullGrob()`)
   instead of possibly exhausting memory when their grid would have more than ten million points (#119).
