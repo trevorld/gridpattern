@@ -169,6 +169,13 @@ Bug fixes and minor improvements
   instead of the whole viewport (if it can be computed with `grobCoords()` in R 4.2+).
   This is much faster and uses much less memory for small boundaries in large viewports,
   in particular for a numeric `legend` (e.g. `{ggpattern}` legend keys).
+* The raster fallbacks of `alphaMaskGrob()` and `clippingPathGrob()` now draw nothing
+  instead of throwing an error (e.g. `Empty raster`) when their raster wouldn't have any pixels
+  e.g. in a viewport whose width or height is less than half a pixel (#147).
+  Note the raster fallbacks only draw within the viewport so (unlike native masks / clipping paths)
+  they don't draw anything that extends outside such a viewport.
+* The raster fallbacks of `alphaMaskGrob()` and `clippingPathGrob()` now throw an error when drawn if their `res`
+  (or `getOption("ggpattern_res")` if `res` is unset) isn't a single positive number.
 * When the `png_device` doesn't support clipping paths the raster fallback of `clippingPathGrob()`
   now ignores the graphical parameters of the clipper (and its children) like native clipping paths
   (previously e.g. a clipper with `fill = NA` clipped to the outline drawn by its stroke)

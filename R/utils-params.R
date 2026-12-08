@@ -222,6 +222,21 @@ default_res <- function(legend = FALSE) {
 	getOption("ggpattern_res") %||% ((if (legend) 1.3 else 1.14) * device_res())
 }
 
+# the resolution (in pixels per inch) of the raster fallback of a mask or clipping path
+# given its `res` argument (if unset then `default_res()`)
+raster_res <- function(res) {
+	if (is_unset_res(res)) {
+		res <- default_res()
+		arg <- '`getOption("ggpattern_res")`'
+	} else {
+		arg <- "`res`"
+	}
+	if (!is_positive_number(res)) {
+		abort(paste(arg, "must be a single positive number (of pixels per inch)"))
+	}
+	res
+}
+
 # pixels per inch of the current graphics device ("px" is 1/72 inch for vector devices like `pdf()`)
 # (`72` if no device is open: `dev.size()` would open one)
 device_res <- function() {
