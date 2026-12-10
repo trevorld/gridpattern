@@ -6,47 +6,39 @@ Breaking Changes
 
 * A length-one `NaN` value of any pattern parameter is now treated as unset
   so pattern-specific (or else generic) defaults apply
-  (a parameter without any default is then `NULL` i.e. the same as if it wasn't supplied
-  so new `{ggpattern}` aesthetics and new defaults don't change what a `NaN` means).
+  (a parameter without any default is then `NULL` as if it wasn't supplied).
   This is the new `{ggpattern}` default for its aesthetics that should fall back to the pattern's defaults
-  (e.g. the "wave" frequency of `1 / spacing`, the "regular_polygon" scale `0.5`,
-  the "text" shape `"X"`, and the "crosshatch" / "weave" `pattern_fill2` of `pattern_fill`).
+  (e.g. the "wave" frequency of `1 / spacing` and the "crosshatch" / "weave" `pattern_fill2` of `pattern_fill`).
   An `NA` value keeps its meaning (e.g. a transparent colour or a "pch" shape that draws nothing)
   except for `pattern_type`, `pattern_subtype`, `pattern_gravity`, and `pattern_res`
   for which a length-one `NA` is still also treated as unset.
-  A few pattern defaults were updated to match the previous {ggpattern} defaults (that are now unset) to minimize visual changes downstream:
+* A few defaults were changed to match the previous `{ggpattern}` defaults (that are now unset)
+  to minimize visual changes downstream:
 
-  * The default `shape` of `grid.pattern_regular_polygon()` (and the registered default `pattern_shape`
-    of the "regular_polygon" pattern) is now `"convex6"` (hexagons) instead of `"convex4"`.
-    Use `shape = "convex4"` to restore the previous appearance.
-  * The default `fill` of `grid.pattern_magick()` is now `gp$fill %||% "grey80"` (previously `"grey20"` ignoring `gp$fill`)
-    matching the generic default `pattern_fill` that `patternGrob()` already used for the "magick" pattern.
-    Use `fill = "grey20"` to restore the previous appearance.
-  * The default linewidth (when none of `linewidth`, `size`, nor `gp$lwd` is given) is now `0.5`
+  + The default linewidth (when none of `linewidth`, `size`, nor `gp$lwd` is given) is now `0.5`
     instead of `1` for both `patternGrob()` and the `grid.pattern_<name>()` functions
     so default lines are now half as thick.
     The generic default of `pattern_size` is likewise now `gp$lwd %||% 0.5`.
-  * The spare `{ggpattern}` aesthetics `pattern_phase` and `pattern_option_1` - `pattern_option_5`
-    (which no builtin pattern uses) now have a generic default of `0`
-    A custom pattern drawn by `patternGrob()` that used `params$pattern_option_1 %||% my_default`
-    (or checked `is.null(params$pattern_phase)`) to pick its own default when unset now always gets `0`
-    and should instead register its defaults with `register_pattern(defaults = )`.
-
+  + The default `shape` of the "regular_polygon" pattern is now `"convex6"` (hexagons) instead of `"convex4"`.
+  + The default `fill` of `grid.pattern_magick()` is now `gp$fill %||% "grey80"` instead of `"grey20"`
+    (as `patternGrob()` already used for the "magick" pattern).
+  + The spare `{ggpattern}` aesthetics `pattern_phase` and `pattern_option_1` - `pattern_option_5`
+    (which no builtin pattern uses) now have a generic default of `0`.
+    A custom pattern that relied on them being `NULL` when unset
+    (e.g. `params$pattern_option_1 %||% my_default`)
+    should instead register its defaults with `register_pattern(defaults = )`.
 * The default resolution `pattern_res` (`res` argument) of array patterns, the "gradient" pattern,
   and the raster fallbacks of `alphaMaskGrob()` and `clippingPathGrob()`
   (if the package option `ggpattern_res` is unset) is now computed when drawn
-  from the resolution of the graphics device instead of being `72` pixels per inch:
-  `1.14` times the device resolution (e.g. about `82` on `pdf()` / `svg()` devices and `342` on a `300` ppi `png()`).
+  as `1.14` times the resolution of the graphics device instead of being `72` pixels per inch
+  (e.g. about `82` on `pdf()` / `svg()` devices and `342` on a `300` ppi `png()`).
   This is sharper on high resolution devices but uses more memory and time.
-  A numeric `legend` key's default resolution is `1.3 * legend * pattern_key_scale_factor` times the device resolution
-  so array patterns in legend keys resemble those in the (larger) plot panels.
+  A numeric `legend` key's default resolution is `1.3 * legend * pattern_key_scale_factor` times the device resolution.
   These match the resolutions `{ggpattern}` (<= 1.3.1) computed itself.
-  The `res` argument of the `grid.pattern_<name>()` functions, `alphaMaskGrob()`, and `clippingPathGrob()`
-  now defaults to `NULL` (unset).
+  The `res` arguments now default to `NULL` (unset).
 * `pattern_units` (`units` argument) may no longer be "npc", "native", nor "null" (now an error, #115).
-  Pattern lengths (e.g. `pattern_spacing`, `pattern_xoffset`, and `pattern_yoffset`) were always converted
-  along the viewport's width so "npc" and "native" ignored the viewport's height (even for vertical offsets)
-  and "null" lengths are zero (which threw an obscure error).
+  "npc" and "native" lengths were always converted along the viewport's width (even vertical offsets)
+  and "null" lengths are zero.
   Use "snpc" (the default) for lengths relative to the viewport or an absolute unit such as "cm" or "in".
 * `pattern_hex()`, `pattern_square()`, and `pattern_weave()` now arrange their elements
   around the center of the matrix instead of its bottom-left corner (#46)
@@ -54,19 +46,13 @@ Breaking Changes
   Hence which color (or shape etc.) the patterns that use them
   (e.g. "circle", "pch", "regular_polygon", "rose", "text", and "weave") draw where
   no longer depends on the size of the viewport: the first element is now always drawn
-  at the center of the viewport (give or take any `xoffset` / `yoffset`)
-  and the repeat of a "weave" starts there (so its warp is "up" there).
-  This includes "horizontal" and "vertical" matrices with fewer than three rows / columns
-  and the row offsets of the "elongated_triangle" grid (which used to depend on the number of rows).
-  The arrangement is otherwise unchanged (it is just shifted)
-  but for a given viewport size the colors may be permuted compared to previous versions.
-  In particular the center element of a "square_tiling" is now the first (top-left) element of its 2x2 tile
-  (previously the matrix's bottom-left element was the third (bottom-left) element of the tile)
-  so the top row of the tile is now drawn on the center row (and every other row from it).
+  at the center of the viewport (give or take any `xoffset` / `yoffset`).
+  The arrangement is otherwise unchanged but for a given viewport size
+  the colors may be permuted compared to previous versions.
   Tilings with different shapes on alternate rows of a "hex" or "elongated_triangle" grid
   should swap the rows of their tile e.g. the elongated triangular tiling's `subtype = "3412"` is now `subtype = "1234"`.
 
-New features
+New Features
 ------------
 
 * The "polygon_tiling" pattern's eleven uniform tilings by regular polygons may now also be specified
@@ -74,185 +60,122 @@ New features
   and `type = "4.6.12"` is an alias for `type = "truncated_trihexagonal"`.
 * The `legend` argument of `patternGrob()` / `grid.pattern()` may now be a non-negative number `s`
   to draw a legend key showing (the centre of) the pattern as it would be drawn in an area
-  `s` times the width and height of the key
-  (`TRUE` is equivalent to `1` and `FALSE` to `0`).
-  The pattern is drawn in a centred viewport `s` times larger than the key so all relative lengths
-  (e.g. "snpc" spacings, offsets, and wave amplitudes, including those of custom patterns)
-  scale together while absolute lengths (e.g. line widths, font sizes, "cm" units, and array pixels) don't.
-  The pattern functions themselves are still passed a logical `legend` value.
-  `{ggpattern}` now uses this to scale its legend keys instead of rescaling
-  `pattern_spacing`, `pattern_xoffset`, and `pattern_yoffset` itself.
-* A numeric `legend` key is now zoomed by the `pattern_key_scale_factor` parameter (`key_scale_factor` argument):
-  the legend viewport is `legend * pattern_key_scale_factor` times larger than the key
-  and if `pattern_units` isn't "snpc" then the pattern's `key_scaling` parameters are multiplied by
-  (a power of) `pattern_key_scale_factor`
-  so legend keys of patterns with absolute units (e.g. "cm") can be zoomed too.
-  `register_pattern()`'s new `key_scaling` argument (a named vector of powers) sets these parameters:
-  by default `c(pattern_spacing = 1, pattern_xoffset = 1, pattern_yoffset = 1)`
-  while the "wave" pattern also zooms `pattern_amplitude` (`1`) and `pattern_frequency` (`-1`).
-  This zoom is applied after all the defaults are filled in
-  so (function) defaults always see the parameters as drawn in the plot
-  e.g. a registered default for `pattern_key_scale_factor` may zoom out a legend key more for larger spacings
-  `list(pattern_spacing = 0.025, pattern_key_scale_factor = function(params, gp) min(1, 0.025 / params$pattern_spacing))`.
-  A logical `legend` (as passed by `{ggpattern}` 1.3.1 and earlier, which zoom their keys themselves)
-  is not zoomed by `pattern_key_scale_factor`.
-  Previously only the "magick" pattern used `pattern_key_scale_factor` (which it still does for any legend key).
-* `prefer_pattern()`'s new `must_exist` argument controls what happens if a preferred pattern isn't (yet) registered:
-  `NA` (the default) warns, `TRUE` errors, and `FALSE` neither warns nor loads the pattern's package (useful in an `.Rprofile`).
-  It likewise controls what happens if the user has more than one pattern with that name
-  (via the legacy `ggpattern_geometry_funcs` / `ggpattern_array_funcs` options).
-  Previously preferring a pattern that wasn't registered was always an error.
-* `local_prefer_pattern()` sets pattern preferences until the current function (or test) exits
-  and then restores any previous preferences (#113).
-* `local_pattern()`'s new `prefer` argument also prefers the registered pattern
-  until the current function (or test) exits if `TRUE`.
-* `has_registered_pattern()` returns whether a pattern name is taken
-  (even if it doesn't resolve e.g. because of a conflict)
-  i.e. whether registering a pattern with that name would clobber or conflict with a pre-existing pattern.
-* `as.patternGrob()` creates a pattern grob whose boundary is (the area filled by) an existing grid grob (#131).
-* `with_pattern()` fills each area of an object with a pattern (#131).
-  It has methods for grid grobs, gLists, (plain) lists, and `NULL` (returned as it is).
-* `area_boundaries()` splits a grid grob into one boundary grob per such area.
-* Several conditions now have classes so they can be caught or muffled:
+  `s` times the width and height of the key (`TRUE` is equivalent to `1` and `FALSE` to `0`).
+  Relative lengths (e.g. "snpc" spacings, offsets, and wave amplitudes) scale together
+  while absolute lengths (e.g. line widths, font sizes, "cm" units, and array pixels) don't.
+  `{ggpattern}` now uses this to scale its legend keys.
 
-  + `"gridpattern_ambiguous_pattern"` (field `pattern`): the error for a pattern name that can't be resolved
-    because it is registered by more than one owner.
-  + `gridpattern_area_mismatch`: `with_pattern()`'s error when a pattern parameter (or `pool`) has the wrong number of values per area
-    (fields `arg`, `n_expected` (the expected number of values),
-    `n_given`, and `unit` (`"area"`, `"grob"`, or `"pool"`)).
-  + `"gridpattern_no_method"` (field `x_class`, the first class of the object):
-    `with_pattern()`'s error for an object (or list element) without a `with_pattern()` method.
-  + `"gridpattern_pattern_conflict"` (field `pattern`): the messages `register_pattern()` gives
+  + A numeric `legend` key is also zoomed by the `pattern_key_scale_factor` parameter (`key_scale_factor` argument)
+    which previously only the "magick" pattern used.
+    A logical `legend` (as passed by `{ggpattern}` 1.3.1 and earlier) is not.
+  + `register_pattern()`'s new `key_scaling` argument sets which parameters are zoomed (and by which power)
+    when `pattern_units` isn't "snpc": by default `pattern_spacing`, `pattern_xoffset`, and `pattern_yoffset`.
+* `as.patternGrob()` creates a pattern grob whose boundary is (the area filled by) an existing grid grob,
+  `with_pattern()` fills each area of a grid grob, gList, or (plain) list with a pattern (`NULL` is returned as it is),
+  and `area_boundaries()` splits a grid grob into one boundary grob per such area (#131).
+* Pattern preferences:
+
+  + `prefer_pattern()`'s new `must_exist` argument controls what happens if a preferred pattern isn't (yet) registered
+    (or the user has more than one pattern with that name):
+    `NA` (the default) warns, `TRUE` errors, and `FALSE` neither warns nor loads the pattern's package (useful in an `.Rprofile`).
+    Previously preferring a pattern that wasn't registered was always an error.
+  + `local_prefer_pattern()` sets pattern preferences until the current function (or test) exits (#113).
+  + `local_pattern()`'s new `prefer` argument also prefers the registered pattern if `TRUE`.
+* `has_registered_pattern()` returns whether a pattern name is taken
+  (even if it doesn't resolve e.g. because of a conflict).
+* Several conditions now have classes so they can be caught or muffled
+  (see the "Conditions" sections of their help pages for their fields):
+
+  + `"gridpattern_ambiguous_pattern"` and `"gridpattern_unknown_pattern"`:
+    the errors for a pattern name registered by more than one owner and for an unknown pattern name (`?prefer_pattern`).
+  + `"gridpattern_pattern_conflict"`: the messages `register_pattern()` gives
     when a newly registered pattern conflicts with (or is masked by) another pattern.
-  + `"gridpattern_pool_mismatch"`: `with_pattern()`'s error when a `pool` has areas of more than one grob.
-  + `"gridpattern_unknown_pattern"` (field `pattern`, the name that couldn't be resolved):
-    the error for an unknown pattern name (or a preferred `"owner::name"` pattern that isn't registered).
+  + `"gridpattern_area_mismatch"`, `"gridpattern_no_method"`, and `"gridpattern_pool_mismatch"`:
+    `with_pattern()`'s errors for the wrong number of values per area,
+    an object without a `with_pattern()` method, and a `pool` with areas of more than one grob.
 
 Bug fixes and minor improvements
 --------------------------------
 
 * "polygon_tiling" pattern fixes:
 
-  + For three colors the first color now covers the most area and the third color the least area for a few more types:
-
-    - The background of `type = "3.3*.3.3**"` and `type = "6.6*.6.6*"` (half of the area) is now the first color
-      (instead of the second color) and the more numerous stars are now the second color (instead of the first color).
-    - The squares of `type = "rhombitrihexagonal"` (the tiling made of hexagons, squares, and triangles
-      previously named "truncated_trihexagonal") are now the first color and its hexagons the second color
-      (instead of the other way around).
-
-  + The polygon sizes of a few "polygon_tiling" pattern types now use exact (closed-form) values
-    instead of numerically approximated ones:
-    `type = "rhombitrihexagonal"`, `type = "truncated_trihexagonal"`, `type = "3.4.6.3.12*"`, and `type = "4.6.4*.6"`.
-    The differences are slight.
-
-  + The "polygon_tiling" pattern `type` names "rhombitrihexagonal" and "truncated_trihexagonal" were swapped to match their usual names:
+  + The `type` names "rhombitrihexagonal" and "truncated_trihexagonal" were swapped to match their usual names:
     `type = "rhombitrihexagonal"` now draws the tiling made of hexagons, squares, and triangles (3.4.6.4) and
     `type = "truncated_trihexagonal"` now draws the tiling made of dodecagons, hexagons, and squares (4.6.12).
-
-* `pattern_square()` now throws an error for a "square_tiling" `subtype` that is a single integer
-  less than one or greater than four (and for a "square" `subtype` less than one)
-  instead of returning a matrix filled with that integer.
-
-* Resolving pattern names (e.g. by `patternGrob()`) and `registered_patterns()` / `conflicting_patterns()`
-  are faster when many patterns are registered
-  (e.g. both are about 20 times faster with 1000 registered patterns).
-* `registered_patterns()` and `conflicting_patterns()` no longer load the package of a preferred pattern
-  (previously the first call omitted that package's patterns
-  and listed no pattern with that name as active).
-* A qualified pattern name `"pkg::name"` no longer resolves to a stale registration
-  left behind by a `{pkg}` that was unloaded and can no longer be loaded (e.g. because it was removed)
-  so `has_pattern()` now returns `FALSE` and `prefer_pattern(must_exist = TRUE)` now errors for it.
-* The raster fallbacks of `alphaMaskGrob()` and `clippingPathGrob()`
-  (used by the "hatch", "line", "rose", and "text" patterns when masks / clipping paths aren't supported by the graphics device)
-  now only rasterise the (pixel-snapped) bounding box of the masker / clipper within the viewport
-  instead of the whole viewport (if it can be computed with `grobCoords()` in R 4.2+).
-  This is much faster and uses much less memory for small boundaries in large viewports,
-  in particular for a numeric `legend` (e.g. `{ggpattern}` legend keys).
-* The raster fallbacks of `alphaMaskGrob()` and `clippingPathGrob()` now draw nothing
-  instead of throwing an error (e.g. `Empty raster`) when their raster wouldn't have any pixels
-  e.g. in a viewport whose width or height is less than half a pixel (#147).
-  Note the raster fallbacks only draw within the viewport so (unlike native masks / clipping paths)
-  they don't draw anything that extends outside such a viewport.
-* The raster fallbacks of `alphaMaskGrob()` and `clippingPathGrob()` now throw an error when drawn if their `res`
-  (or `getOption("ggpattern_res")` if `res` is unset) isn't a single positive number.
-* When the `png_device` doesn't support clipping paths the raster fallback of `clippingPathGrob()`
-  now ignores the graphical parameters of the clipper (and its children) like native clipping paths
-  (previously e.g. a clipper with `fill = NA` clipped to the outline drawn by its stroke)
-  and its clip edge is now anti-aliased (if the `png_device` anti-aliases)
-  instead of keeping or dropping whole pixels (#117).
-* The (forced) child of `alphaMaskGrob()` is now always named `"alpha_mask"`
-  and the (forced) child of `clippingPathGrob()` is now always named `"clip"`
-  (previously the raster fallbacks drawn with native masks / clipping paths on a `{ragg}` or `png_device` device
-  used an automatic `grid` name).
-* If `{ragg}` (>= 1.2.0) isn't installed the default `png_device` of the raster fallbacks of
-  `alphaMaskGrob()` and `clippingPathGrob()` (and the patterns that use them)
-  is now `grDevices::png(type = "cairo")` if R has Cairo (#128).
-  Previously it was `ragg::agg_png()` (if an older `{ragg}` was installed, which lacks clipping paths and masks)
-  or else `grDevices::png()` which on Windows always uses GDI,
-  on macOS uses Quartz (which only supports clipping paths in R >= 4.3.0 and alpha masks in R >= 4.5.0),
-  and elsewhere doesn't use Cairo if R lacks Pango (`getOption("bitmapType")` is then `"Xlib"`).
-* `grid::grobCoords()` of a `patternGrob()` is now the coordinates of its boundary (without building the pattern).
+  + For three colors the first color now covers the most area and the third color the least area for a few more types:
+    the first two colors of `type = "3.3*.3.3**"`, `type = "6.6*.6.6*"`, and `type = "rhombitrihexagonal"` were swapped.
+  + The polygon sizes of `type = "rhombitrihexagonal"`, `type = "truncated_trihexagonal"`,
+    `type = "3.4.6.3.12*"`, and `type = "4.6.4*.6"` now use exact values instead of numerical approximations
+    (the differences are slight).
+* The "stripe", "crosshatch", and "weave" patterns now cycle multiple `fill` (and `fill2`), `colour`,
+  `linewidth`, `linetype`, and (except for "weave") `density` values by stripe
+  (counted from the stripe through the centre of the viewport)
+  like the "wave" and "regular_polygon" patterns do.
+  Previously they were recycled over the pieces of the stripes clipped to the boundary
+  (so a stripe could change colour from polygon to polygon) and multiple `density` values were an error.
+  These patterns' grobs are now `gTree`s with a polygon grob child per set of values.
+* The "wave" pattern now cycles multiple `density` values by row like its other parameters (previously an error).
+  Its grob is now named "wave" (previously it was misnamed "regular_polygon").
 * The "hatch" pattern types drawn by other patterns
   (e.g. "or" circles, "olive", "proper" waves, Goodman "steel" and "copper", and Unicode "cendree" checkers)
-  now pass on `pattern_units`, `pattern_xoffset`, and `pattern_yoffset`.
-  Previously their spacing was always interpreted as "snpc" units
-  (while their density was computed from the spacing in `pattern_units` units)
-  and their offsets were ignored.
+  now respect `pattern_units`, `pattern_xoffset`, and `pattern_yoffset`.
+* The geometry patterns drawn with `{sf}` (e.g. "circle", "crosshatch", "regular_polygon", "stripe", "wave", and "weave")
+  now fill every lobe of a self-intersecting boundary (e.g. a "bow tie" polygon) instead of only one
+  (needs GEOS 3.8 or newer).
 * The builtin patterns' registered defaults now agree with the defaults of their `grid.pattern_<name>()` functions
   (so `patternGrob()` / `{ggpattern}` and `grid.pattern_<name>()` render the same when a parameter is unset):
 
-  + "hatch" registers `pattern_subtype = "combinatorial"` (previously an unset subtype was already treated as `"combinatorial"`).
-  + "text" registers `pattern_shape = "X"` (previously the generic `1`).
+  + "hatch" registers `pattern_subtype = "combinatorial"` and "text" registers `pattern_shape = "X"`.
   + The `aspect_ratio` argument of `grid.pattern_gradient()`, `grid.pattern_image()`, `grid.pattern_magick()`,
-    `grid.pattern_placeholder()`, and `grid.pattern_plasma()` now defaults to `NA` (use the aspect ratio of the
-    current viewport, as `patternGrob()` does) instead of `1`
+    `grid.pattern_placeholder()`, and `grid.pattern_plasma()` now defaults to `NA`
+    (use the aspect ratio of the current viewport) instead of `1`
     so their raster approximations are no longer distorted in non-square viewports.
+* Patterns now draw nothing (a `grid::nullGrob()`) instead of throwing an error or exhausting memory:
+
+  + In a viewport whose width or height is smaller than a device pixel (including zero or negative)
+    e.g. a `{ggpattern}` panel squeezed to nothing by a wide legend in a small plot pane (#119, #132).
+    Note a boundary in absolute units (e.g. "cm") may be visible in such a viewport
+    (e.g. the box of a `{ggplot2}` label) but it is not (yet) filled with a pattern there.
+  + When the two-dimensional grid of the "circle", "regular_polygon", "rose", "text", and "weave" patterns
+    (and the hatch types they draw) would have more than ten million points (#119).
+  + When the `pattern` is `NA` (like `"none"`).
 * The "circle", "regular_polygon", "rose", "text", and "weave" patterns
   (and the patterns drawn with them e.g. "pch", "polygon_tiling", and the "cendree" hatch)
   are much faster when the pattern grid is dense (many points per viewport) (#119).
-* Patterns now draw nothing (a `grid::nullGrob()`) instead of throwing an error (or building a huge pattern grid)
-  in a viewport whose width or height is smaller than a device pixel (including zero or negative)
-  e.g. a `{ggpattern}` panel squeezed to nothing (or beyond) by a wide legend in a small plot pane (#119).
-  Previously the geometry patterns threw `invalid '(to - from)/by'` or `wrong sign in 'by' argument`
-  (their default "snpc" spacing was zero or negative) and the "plasma" pattern threw `the dims contain negative values`.
-  A boundary in absolute units (e.g. "cm") also threw `Viewport has zero dimension(s)`
-  in a viewport with a zero width or height (#132).
-  Note such a boundary may be visible in such a thin, zero-dimension, or mirrored viewport
-  (e.g. the box of a `{ggplot2}` label) but it is not (yet) filled with a pattern there.
-* The patterns with a two-dimensional grid ("circle", "regular_polygon", "rose", "text", "weave",
-  and the hatch types they draw e.g. "cendree") now draw nothing (a `grid::nullGrob()`)
-  instead of possibly exhausting memory when their grid would have more than ten million points (#119).
-* The geometry patterns drawn with `{sf}` (e.g. "circle", "crosshatch", "regular_polygon", "stripe", "wave", and "weave")
-  now fill every lobe of a self-intersecting boundary (e.g. a "bow tie" polygon).
-  Previously only one lobe was filled (the zero-width buffer that cleaned up the boundary kept only one).
-  The boundary is now first made valid with `sf::st_make_valid()`
-  (which needs GEOS 3.8 (2019) or newer, otherwise the previous behaviour is kept).
-* The "seagal" and "seagalbw" placeholder types work again
-  (their URLs used a nonexistent `www.` subdomain of `stevensegallery.lucidinternets.com`, #118).
-* Placeholder types that return greyscale images (e.g. "murray", "murraybw", "picsumbw", and "seagalbw")
-  no longer throw an error (their single channel images weren't promoted to RGBA arrays).
-* An unknown placeholder `type` now actually falls back to the "bear" placeholder
-  (as its warning claims) instead of a "dummy" placeholder image.
-  A placeholder `type` that isn't length one now also falls back to "bear"
-  (the default `type`) instead of "kitten".
-* The "stripe", "crosshatch", and "weave" patterns now cycle multiple `fill` (and `fill2`), `colour`,
-  `linewidth`, `linetype`, and (except for "weave") `density` values by stripe
-  like the "wave" and "regular_polygon" patterns do:
-  the stripes of each set of values are clipped to the boundary separately
-  (so these patterns' grobs are now `gTree`s with a polygon grob child per set of values).
-  Previously multiple `fill`, `colour`, `linewidth`, and `linetype` values were recycled over
-  the pieces of the stripes clipped to the boundary (in the order of the `sf::st_intersection()` output)
-  so when the boundary was several polygons a stripe could change colour from polygon to polygon
-  and multiple `density` values were an error
-  ("weave" still needs a single `density` but now says so clearly).
-  The stripes are counted from the stripe through the centre of the viewport
-  so for a single polygon they may now start with a different colour than before.
-* The "wave" pattern now cycles multiple `density` values by row like its other parameters
-  (previously an error since the `density` of each row was recycled but never used).
-  Its grob is now named "wave" (previously it was misnamed "regular_polygon").
-* A `pattern` of `NA` draws nothing in `patternGrob()` / `grid.pattern()` (like `"none"`)
-  instead of being an error when the grob is drawn.
+* The raster fallbacks of `alphaMaskGrob()` and `clippingPathGrob()`
+  (used by the "hatch", "line", "rose", and "text" patterns when masks / clipping paths aren't supported by the graphics device):
+
+  + Now only rasterise the bounding box of the masker / clipper within the viewport instead of the whole viewport (in R 4.2+).
+    This is much faster and uses much less memory for small boundaries in large viewports
+    (e.g. `{ggpattern}` legend keys).
+  + If `{ragg}` (>= 1.2.0) isn't installed the default `png_device` is now
+    `grDevices::png(type = "cairo")` if R has Cairo (#128).
+  + When the `png_device` doesn't support clipping paths `clippingPathGrob()`
+    now ignores the graphical parameters of the clipper like native clipping paths
+    (previously e.g. a clipper with `fill = NA` clipped to the outline drawn by its stroke)
+    and its clip edge is now anti-aliased (#117).
+  + Now draw nothing instead of throwing an error (e.g. `Empty raster`) when their raster wouldn't have any pixels
+    e.g. in a viewport whose width or height is less than half a pixel (#147).
+  + Now throw an error when drawn if their `res` (or `getOption("ggpattern_res")`) isn't a single positive number.
+  + The (forced) child of `alphaMaskGrob()` is now always named `"alpha_mask"`
+    and the (forced) child of `clippingPathGrob()` is now always named `"clip"`.
+* `grid::grobCoords()` of a `patternGrob()` is now the coordinates of its boundary (without building the pattern).
+* "placeholder" pattern fixes:
+
+  + The "seagal" and "seagalbw" types work again (#118).
+  + Types that return greyscale images (e.g. "murray", "murraybw", "picsumbw", and "seagalbw") no longer throw an error.
+  + An unknown `type` (or one that isn't length one) now actually falls back to the "bear" placeholder as its warning claims.
+* `pattern_square()` now throws an error for a "square_tiling" `subtype` that is a single integer
+  less than one or greater than four (and for a "square" `subtype` less than one)
+  instead of returning a matrix filled with that integer.
+* Pattern registry fixes:
+
+  + Resolving pattern names, `registered_patterns()`, and `conflicting_patterns()`
+    are faster when many patterns are registered.
+  + `registered_patterns()` and `conflicting_patterns()` no longer load the package of a preferred pattern
+    (previously the first call omitted that package's patterns).
+  + A qualified pattern name `"pkg::name"` no longer resolves to a stale registration
+    left behind by a `{pkg}` that was unloaded and can no longer be loaded.
 
 gridpattern v1.5.1
 ==================
