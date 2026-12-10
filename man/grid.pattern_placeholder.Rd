@@ -35,7 +35,17 @@ All locations within the same \code{id} belong to the same boundary.}
 \item{...}{Currently ignored.}
 
 \item{type}{Image source.  \code{names_placeholder} is a vector of supported values.
-If you would like only greyscale images append \code{bw} to the name.}
+If you would like only greyscale images append \code{bw} to the name.
+To use another placeholder image service instead give its URL template i.e.
+a string containing \code{{width}} and/or \code{{height}}
+such as \code{"https://placebear.com/{width}/{height}"}.
+These are replaced by the requested image width and height in pixels
+(nothing else in the template is interpolated)
+and if the image fetched doesn't have those dimensions
+it is scaled (keeping its aspect ratio) to cover them and then cropped.
+Any other value is an error of class \code{"gridpattern_unknown_placeholder"} when drawn;
+if it is a type that was removed because its web service is no longer available
+the error also has class \code{"gridpattern_removed_placeholder"}.}
 
 \item{alpha}{Alpha (between 0 and 1) or \code{NA} (default, preserves colors' alpha value).}
 
@@ -75,6 +85,11 @@ A grid grob object invisibly.  If \code{draw} is \code{TRUE} then also draws to 
     y_hex <- 0.5 + 0.5 * sin(seq(2 * pi / 4, by = 2 * pi / 6, length.out = 6))
     # requires internet connection to download from placeholder image websites
     try(grid.pattern_placeholder(x_hex, y_hex, type="bear"))
+
+    # a custom placeholder image service
+    grid::grid.newpage()
+    url <- "https://picsum.photos/{width}/{height}?blur"
+    try(grid.pattern_placeholder(x_hex, y_hex, type = url))
   }
 
   print(names_placeholder)
