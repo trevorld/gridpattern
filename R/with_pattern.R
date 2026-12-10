@@ -78,6 +78,22 @@
 #' @param legend Passed to [patternGrob()] (e.g. the numeric zoom of a legend key).
 #' @param prefix Passed to [patternGrob()]: the prefix prepended to the names of the pattern parameters
 #'               in `...` (e.g. `prefix = ""` for parameters already named `pattern_*`).
+#' @section Conditions:
+#' The following errors have classes so they can be caught (e.g. by [base::tryCatch()]):
+#'
+#' \describe{
+#' \item{`"gridpattern_area_mismatch"`}{A pattern parameter (or `pool`) has the wrong number of values.
+#'   It has the fields `arg` (the name of the parameter or `"pool"`),
+#'   `n_expected` (the expected number of values), `n_given` (the number of values given),
+#'   and `unit` (what there should be one value per: `"area"`, `"grob"`, or `"pool"`).}
+#' \item{`"gridpattern_no_method"`}{`x` (or an element of a list `x`) has no `with_pattern()` method.
+#'   It has the field `x_class` (the first class of that object).}
+#' \item{`"gridpattern_pool_mismatch"`}{A `pool` has areas of more than one grob.}
+#' }
+#'
+#' With `delay = TRUE` an error about the areas of `x` is raised when the grob is drawn
+#' (with the same class and fields).
+#' The errors for an unknown or ambiguous `pattern` name are described in [prefer_pattern()].
 #' @return For a grid grob a [grid::gTree()] (or a [grid::gList()] if `x` is one)
 #'         unless `x` has no fillable areas in which case `x` is returned unchanged
 #'         (with `delay = TRUE` always a `gTree`).
@@ -328,12 +344,10 @@ makeContent.delayed_pattern <- function(x) {
 	patterned <- rlang::try_fetch(
 		# (`quote`: the stored arguments are values, not expressions to evaluate)
 		do.call("with_pattern", c(list(forced), x$args), quote = TRUE),
+		# (the call made by `do.call()` has the whole forced grob inlined)
 		error = function(cnd) {
-			abort(
-				"The areas of `x` couldn't be filled when it was drawn (`delay = TRUE`).",
-				parent = cnd,
-				call = quote(with_pattern())
-			)
+			cnd$call <- quote(with_pattern())
+			rlang::cnd_signal(cnd)
 		}
 	)
 	setChildren(x, gList(patterned))

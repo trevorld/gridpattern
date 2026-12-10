@@ -1094,9 +1094,9 @@ test_that("`delay = TRUE` fills the areas a grob has when it is drawn", {
 	# while those which do are made when it is drawn
 	delayed <- with_pattern(lazy, fill = c("red", "blue", "green"), delay = TRUE)
 	cnd <- tryCatch(grid.draw(delayed), error = identity)
-	expect_match(conditionMessage(cnd), "delay = TRUE", fixed = TRUE)
-	expect_identical(conditionCall(cnd)[[1L]], quote(with_pattern))
-	expect_match(conditionMessage(cnd$parent), "one value per area (2)", fixed = TRUE)
+	expect_identical(conditionCall(cnd), quote(with_pattern()))
+	expect_match(conditionMessage(cnd), "one value per area (2)", fixed = TRUE)
+	expect_null(cnd$parent)
 })
 
 test_that("`delay = TRUE` fills each dot of a `{ggplot2}` dot stack", {
@@ -1258,10 +1258,11 @@ test_that("the wrong number of values per area raises a classed error", {
 	expect_identical(cnd$n_expected, 2L)
 	expect_identical(cnd$n_given, 3L)
 	expect_identical(cnd$unit, "area")
-	# when drawn (`delay = TRUE`) the classed error is the parent of the error drawing it
+	# when drawn (`delay = TRUE`) the same classed error is raised (so `tryCatch()` catches it)
 	delayed <- with_pattern(rect, fill = 1:3, delay = TRUE)
 	expect_error(grid.draw(delayed), class = "gridpattern_area_mismatch")
-	cnd <- rlang::try_fetch(grid.draw(delayed), gridpattern_area_mismatch = identity)
+	cnd <- tryCatch(grid.draw(delayed), gridpattern_area_mismatch = identity)
+	expect_s3_class(cnd, "gridpattern_area_mismatch")
 	expect_identical(cnd$arg, "fill")
 	expect_identical(cnd$n_expected, 2L)
 	expect_identical(cnd$n_given, 3L)

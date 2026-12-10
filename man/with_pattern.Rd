@@ -145,6 +145,25 @@ the result is then a \code{gTree} which forces the grob with \code{\link[grid:fo
 (in the viewport it is drawn in) and fills the areas it has then
 (so an error about their number is raised then too).
 }
+\section{Conditions}{
+
+The following errors have classes so they can be caught (e.g. by \code{\link[base:tryCatch]{base::tryCatch()}}):
+
+\describe{
+\item{\code{"gridpattern_area_mismatch"}}{A pattern parameter (or \code{pool}) has the wrong number of values.
+It has the fields \code{arg} (the name of the parameter or \code{"pool"}),
+\code{n_expected} (the expected number of values), \code{n_given} (the number of values given),
+and \code{unit} (what there should be one value per: \code{"area"}, \code{"grob"}, or \code{"pool"}).}
+\item{\code{"gridpattern_no_method"}}{\code{x} (or an element of a list \code{x}) has no \code{with_pattern()} method.
+It has the field \code{x_class} (the first class of that object).}
+\item{\code{"gridpattern_pool_mismatch"}}{A \code{pool} has areas of more than one grob.}
+}
+
+With \code{delay = TRUE} an error about the areas of \code{x} is raised when the grob is drawn
+(with the same class and fields).
+The errors for an unknown or ambiguous \code{pattern} name are described in \code{\link[=prefer_pattern]{prefer_pattern()}}.
+}
+
 \examples{
 if (require("grid", quietly = TRUE)) {
   tree <- gTree(children = gList(

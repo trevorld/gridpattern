@@ -87,6 +87,23 @@ refer to patterns by their qualified name \code{"pkg::name"}
 (although packages may use \code{\link[=local_prefer_pattern]{local_prefer_pattern()}} in their tests and examples
 so bare names resolve to their patterns there).
 }
+\section{Conditions}{
+
+The following errors are thrown when a pattern name can't be resolved to a pattern
+e.g. by \code{\link[=patternGrob]{patternGrob()}} or \code{\link[=with_pattern]{with_pattern()}} (when their pattern grobs are drawn) or by \code{prefer_pattern(must_exist = TRUE)}.
+They have classes so they can be caught (e.g. by \code{\link[base:tryCatch]{base::tryCatch()}}):
+
+\describe{
+\item{\code{"gridpattern_ambiguous_pattern"}}{The pattern name is registered by more than one owner
+(and none of them is preferred) or the user has more than one pattern with that name.
+It has the field \code{pattern} (the bare pattern name).}
+\item{\code{"gridpattern_unknown_pattern"}}{No pattern with that name is registered
+or the pattern preferred for that name isn't registered.
+It has the field \code{pattern} (the name that couldn't be resolved,
+which for a missing preference is its qualified name \code{"owner::name"}).}
+}
+}
+
 \examples{
 create_pattern_polygon <- function(params, boundary_df, aspect_ratio, legend = FALSE) {
   grid::polygonGrob(boundary_df$x, boundary_df$y, boundary_df$id,
