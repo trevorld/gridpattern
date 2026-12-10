@@ -129,6 +129,13 @@
 #' @param env The environment used to determine the \dQuote{owner} of the pattern.
 #'            If writing a function that registers patterns on behalf of its caller
 #'            add an `env = rlang::caller_env()` argument to that function and pass it on.
+#' @section Conditions:
+#' If a pattern newly registered by the user (i.e. not by a package) shares its name with another pattern
+#' `register_pattern()` gives a message of class `"gridpattern_pattern_conflict"`
+#' with the field `pattern` (the bare pattern name) saying which pattern it conflicts with
+#' (or is masked by, if another pattern with that name is preferred).
+#' It can be muffled by e.g. `suppressMessages(expr, classes = "gridpattern_pattern_conflict")`.
+#' The errors thrown when such a conflicting name is later used are described in [prefer_pattern()].
 #' @return `register_pattern()` and `unregister_pattern()` invisibly return the
 #'         previous registration (a list) or `NULL` if there wasn't one.
 #' @seealso [registered_patterns()] and [has_pattern()] to list available patterns.
@@ -502,6 +509,20 @@ restore_preferences <- function(names, old) {
 #'                   `ggpattern_geometry_funcs` / `ggpattern_array_funcs` options,
 #'                   see [register_pattern()]) since a preference can't choose between them
 #'                   (an error is thrown once the pattern is used).
+#' @section Conditions:
+#' The following errors are thrown when a pattern name can't be resolved to a pattern
+#' e.g. by [patternGrob()] or [with_pattern()] (when their pattern grobs are drawn) or by `prefer_pattern(must_exist = TRUE)`.
+#' They have classes so they can be caught (e.g. by [base::tryCatch()]):
+#'
+#' \describe{
+#' \item{`"gridpattern_ambiguous_pattern"`}{The pattern name is registered by more than one owner
+#'   (and none of them is preferred) or the user has more than one pattern with that name.
+#'   It has the field `pattern` (the bare pattern name).}
+#' \item{`"gridpattern_unknown_pattern"`}{No pattern with that name is registered
+#'   or the pattern preferred for that name isn't registered.
+#'   It has the field `pattern` (the name that couldn't be resolved,
+#'   which for a missing preference is its qualified name `"owner::name"`).}
+#' }
 #' @return `prefer_pattern()` and `unprefer_pattern()` invisibly return a character vector of the
 #'         qualified names of the previous preferences (for the bare names in `pattern`)
 #'         that existed (`character(0)` if there weren't any).

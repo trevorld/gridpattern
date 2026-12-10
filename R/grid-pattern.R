@@ -147,7 +147,8 @@
 #'    grid.pattern("plasma", x_hex, y_hex, fill="green")
 #'  }
 #'  }
-#' @seealso [as.patternGrob()] for a pattern grob whose boundary is (the area of) a grid grob
+#' @seealso [prefer_pattern()] for the (classed) errors thrown for an unknown or ambiguous `pattern` name,
+#'          [as.patternGrob()] for a pattern grob whose boundary is (the area of) a grid grob
 #'          and \url{https://coolbutuseless.github.io/package/ggpattern/index.html}
 #'          for more details on the `ggpattern` package.
 #' @export

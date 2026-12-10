@@ -160,6 +160,16 @@ Package code that relies on a particular pattern should use its qualified name
 (e.g. \code{"gridpattern::stripe"}) since other packages (or users) may register patterns
 with the same bare name.
 }
+\section{Conditions}{
+
+If a pattern newly registered by the user (i.e. not by a package) shares its name with another pattern
+\code{register_pattern()} gives a message of class \code{"gridpattern_pattern_conflict"}
+with the field \code{pattern} (the bare pattern name) saying which pattern it conflicts with
+(or is masked by, if another pattern with that name is preferred).
+It can be muffled by e.g. \code{suppressMessages(expr, classes = "gridpattern_pattern_conflict")}.
+The errors thrown when such a conflicting name is later used are described in \code{\link[=prefer_pattern]{prefer_pattern()}}.
+}
+
 \examples{
 create_pattern_polygon <- function(params, boundary_df, aspect_ratio, legend = FALSE) {
   grid::polygonGrob(boundary_df$x, boundary_df$y, boundary_df$id,
