@@ -52,9 +52,21 @@ Breaking Changes
   Tilings with different shapes on alternate rows of a "hex" or "elongated_triangle" grid
   should swap the rows of their tile e.g. the elongated triangular tiling's `subtype = "3412"` is now `subtype = "1234"`.
 
+* The "placeholder" pattern now throws an error of class `"gridpattern_unknown_placeholder"` when drawn
+  for an unknown `type` (or one that isn't a single string) instead of a warning and drawing a different placeholder
+  (which previously wasn't even the "bear" placeholder its warning claimed).
+  If the `type` was removed because its web service is no longer available
+  (e.g. "lorempixel" and "placeimg") the error says so (along with its old URL template)
+  and also has class `"gridpattern_removed_placeholder"` (#149).
+* The "placeholder" pattern types "beard", "beardbw", "flickr", and "flickrbw" have been removed
+  (and are no longer in `names_placeholder`) since their web services are no longer available (#118).
+
 New Features
 ------------
 
+* The `type` of the "placeholder" pattern may now be the URL template of a custom placeholder image service
+  i.e. a string containing `{width}` and/or `{height}` such as `"https://placebear.com/{width}/{height}"`
+  which are replaced by the requested image width and height in pixels (#149).
 * The "polygon_tiling" pattern's eleven uniform tilings by regular polygons may now also be specified
   by their vertex configuration e.g. `type = "3.4.6.4"` is an alias for `type = "rhombitrihexagonal"`
   and `type = "4.6.12"` is an alias for `type = "truncated_trihexagonal"`.
@@ -164,7 +176,6 @@ Bug fixes and minor improvements
 
   + The "seagal" and "seagalbw" types work again (#118).
   + Types that return greyscale images (e.g. "murray", "murraybw", "picsumbw", and "seagalbw") no longer throw an error.
-  + An unknown `type` (or one that isn't length one) now actually falls back to the "bear" placeholder as its warning claims.
 * `pattern_square()` now throws an error for a "square_tiling" `subtype` that is a single integer
   less than one or greater than four (and for a "square" `subtype` less than one)
   instead of returning a matrix filled with that integer.

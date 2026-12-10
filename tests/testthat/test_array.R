@@ -582,3 +582,73 @@ test_that("an unset `res` of the raster fallbacks uses the device resolution", {
 		expect_equal(dim(clipped$children[[1]]$raster)[1:2], rep(round(2 * 1.14 * 72), 2))
 	}
 })
+
+test_that("unknown and removed placeholder types are classed errors", {
+	expect_error(
+		fetch_placeholder_img(type = "boar"),
+		'Unknown placeholder type "boar"',
+		class = "gridpattern_unknown_placeholder"
+	)
+	removed <- c("beard", "flickr", "lorempixel", "placeimg")
+	removed <- c(removed, paste0(removed, "bw"))
+	expect_false(any(removed %in% names_placeholder))
+	expect_setequal(names(removed_placeholder_urls), removed)
+	for (type in removed) {
+		err <- expect_error(
+			fetch_placeholder_img(type = type),
+			"no longer supported",
+			class = "gridpattern_removed_placeholder"
+		)
+		expect_s3_class(err, "gridpattern_unknown_placeholder")
+		expect_equal(err$type, type)
+		expect_match(conditionMessage(err), removed_placeholder_urls[[type]], fixed = TRUE)
+	}
+	for (type in list(c("boar", "pig"), character(0), 1, NA_character_)) {
+		expect_error(
+			fetch_placeholder_img(type = type),
+			"single string",
+			class = "gridpattern_unknown_placeholder"
+		)
+	}
+	skip_if_not_installed("magick")
+	png_file <- tempfile(fileext = ".png")
+	on.exit(unlink(png_file))
+	png(png_file)
+	# an error while drawing leaves the device locked so `dev.off()` warns
+	on.exit(suppressWarnings(dev.off()), add = TRUE, after = FALSE)
+	expect_error(
+		grid.pattern_placeholder(type = "placeimg"),
+		class = "gridpattern_removed_placeholder"
+	)
+})
+
+test_that("custom placeholder service URL templates", {
+	expect_true(is_placeholder_template("https://example.com/{width}/{height}"))
+	expect_true(is_placeholder_template("https://example.com/{width}"))
+	expect_false(is_placeholder_template("https://example.com/400/300"))
+	expect_false(is_placeholder_template("bear"))
+	expect_error(
+		fetch_placeholder_img(type = "https://example.com/400/300"),
+		"URL template",
+		class = "gridpattern_unknown_placeholder"
+	)
+
+	skip_if_not_installed("magick")
+	# a local file template so we needn't access the internet
+	dir <- tempfile()
+	dir.create(dir)
+	on.exit(unlink(dir, recursive = TRUE))
+	magick::image_write(magick::image_blank(20, 10, "red"), file.path(dir, "p_20_10.png"))
+	magick::image_write(magick::image_blank(8, 8, "blue"), file.path(dir, "p_30.png"))
+
+	img <- fetch_placeholder_img(20, 10, type = file.path(dir, "p_{width}_{height}.png"))
+	expect_equal(dim(convert_img_to_array(img)), c(10L, 20L, 4L))
+	# an image of the wrong size is scaled to cover the area and cropped
+	img <- fetch_placeholder_img(30, 12, type = file.path(dir, "p_{width}.png"))
+	expect_equal(dim(convert_img_to_array(img)), c(12L, 30L, 4L))
+	# nothing but `{width}` and `{height}` is interpolated
+	expect_error(
+		fetch_placeholder_img(30, 12, type = file.path(dir, "p_{width}_{stop('boo')}.png")),
+		"couldn't read"
+	)
+})
