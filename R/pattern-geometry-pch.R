@@ -133,9 +133,7 @@ create_pattern_pch <- function(params, boundary_df, aspect_ratio, legend = FALSE
 
 	# setup bottom and top regular polygons
 	pint <- as.integer(shape)
-	if (!all(is.na(pint))) {
-		stopifnot(any(na_omit(pint) >= 0), any(na_omit(pint) <= 25))
-	}
+	assert_pch_shape(shape)
 	pch <- ifelse(is.na(pint), "26", as.character(pint))
 	pint <- ifelse(is.na(pint), 26L, pint)
 
@@ -186,6 +184,25 @@ create_pattern_pch <- function(params, boundary_df, aspect_ratio, legend = FALSE
 	gTree(children = gl, name = "pch")
 }
 
+assert_pch_shape <- function(shape) {
+	pint <- as.integer(shape)
+	is_bad <- !is.na(pint) & (pint < 0L | pint > 25L)
+	if (any(is_bad)) {
+		bad <- unique(shape[is_bad])
+		abort(
+			c(
+				"The \"pch\" pattern `shape` must be integers from `0` to `25` or `NA`.",
+				x = glue(
+					"Can't draw `shape` value{if (length(bad) > 1L) 's' else ''} {paste(bad, collapse = ', ')}."
+				)
+			),
+			class = "gridpattern_invalid_pch_shape",
+			call = NULL
+		)
+	}
+	invisible(NULL)
+}
+
 get_rot_base <- function(pch) {
 	switch(pch, "4" = 45, "6" = 180, "25" = 180, 0)
 }
@@ -234,5 +251,3 @@ get_shape_top <- function(pch) {
 		"null"
 	)
 }
-
-na_omit <- function(x) Filter(Negate(is.na), x)

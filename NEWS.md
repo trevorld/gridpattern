@@ -179,6 +179,8 @@ Bug fixes and minor improvements
 * `pattern_square()` now throws an error for a "square_tiling" `subtype` that is a single integer
   less than one or greater than four (and for a "square" `subtype` less than one)
   instead of returning a matrix filled with that integer.
+* The "pch" pattern now throws an informative error (of class `gridpattern_invalid_pch_shape`)
+  if any `shape` value is outside `0` to `25`.
 * Pattern registry fixes:
 
   + Resolving pattern names, `registered_patterns()`, and `conflicting_patterns()`
