@@ -1,5 +1,5 @@
-gridpattern v1.6.0 (development)
-================================
+gridpattern v1.6.1
+==================
 
 Breaking Changes
 ----------------
@@ -19,7 +19,7 @@ Breaking Changes
     instead of `1` for both `patternGrob()` and the `grid.pattern_<name>()` functions
     so default lines are now half as thick.
     The generic default of `pattern_size` is likewise now `gp$lwd %||% 0.5`.
-  + The default `shape` of the "regular_polygon" pattern is now `"convex6"` (hexagons) instead of `"convex4"`.
+  + The default `shape` of the "regular_polygon" pattern is now `"convex6"` (hexagons) instead of `"convex4"` (squares).
   + The default `fill` of `grid.pattern_magick()` is now `gp$fill %||% "grey80"` instead of `"grey20"`
     (as `patternGrob()` already used for the "magick" pattern).
   + The spare `{ggpattern}` aesthetics `pattern_phase` and `pattern_option_1` - `pattern_option_5`
