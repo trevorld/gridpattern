@@ -335,14 +335,14 @@ test_that("the default `pattern_res` is computed from the graphics device when d
 			expect_equal(draw_res(legend = 2), 200)
 		})
 	})
-	skip_if_not(capabilities("png"))
-	png_file <- withr::local_tempfile(fileext = ".png")
-	with_temp_dev(function() grDevices::png(png_file, res = 150), {
+	# NB. a "quartz" `png()` (the macOS default) reports 72 pixels per inch whatever its `res`
+	skip_if_not_installed("ragg")
+	with_temp_dev(function() ragg::agg_capture(res = 150), {
 		expect_equal(draw_res(), 1.14 * 150)
 	})
 	# a grob created on one device uses the resolution of the device it is drawn on
 	grob <- patternGrob("legend_capture")
-	with_temp_dev(function() grDevices::png(png_file, res = 300), {
+	with_temp_dev(function() ragg::agg_capture(res = 300), {
 		grid.draw(grob)
 		expect_equal(legend_captured$params$pattern_res, 1.14 * 300)
 	})

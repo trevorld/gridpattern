@@ -1,7 +1,10 @@
+* Fixes a unit test that failed on CRAN's macOS machines.
+
 ## Test environments
 
 * local (linux, R 4.6.2)
 * win-builder (windows, R devel)
+* github actions (OSX, R release)
 * github actions (linux, R oldrel)
 * github actions (linux, R release)
 * github actions (linux, R devel)
