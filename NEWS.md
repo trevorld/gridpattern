@@ -1,3 +1,8 @@
+gridpattern v1.6.2
+==================
+
+* Fixes a unit test that failed on CRAN's macOS machines.
+
 gridpattern v1.6.1
 ==================
 
