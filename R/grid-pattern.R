@@ -353,29 +353,30 @@ makeContent.pattern <- function(x) {
 	# (`complete_params()` instead zooms the pattern's absolute `key_scaling` parameters by `pattern_key_scale_factor`)
 	s <- if (key_zoom) legend * params$pattern_key_scale_factor else legend
 
-	# `pattern_content()` draws nothing in a degenerate (possibly zoomed) viewport
-	# so don't measure the boundary: grid can't convert absolute units to "npc"
-	# in a zero-dimension viewport ("Viewport has zero dimension(s)", issue #132)
-	if (is_degenerate_viewport(zoom = if (s > 0) s else 1)) {
-		return(setChildren(x, gList(nullGrob(name = "pattern_degenerate_viewport"))))
-	}
-
-	if (is.null(x$boundary)) {
-		xp <- convertX(x$x, "npc", valueOnly = TRUE)
-		yp <- convertY(x$y, "npc", valueOnly = TRUE)
-		id <- x$id
-		masker <- NULL
-	} else {
-		# a boundary grob is measured in the viewport it is drawn in
-		boundary <- boundary_coords(x$boundary)
-		if (length(boundary$x) == 0L) {
-			return(setChildren(x, gList(nullGrob(name = "pattern_empty_boundary"))))
+	vpm <- get_vp_measurements("in")
+	boundary_vp <- NULL
+	if (is_degenerate_viewport(vpm, zoom = if (s > 0) s else 1)) {
+		# A zero-size viewport can still contain a boundary with absolute extents.
+		fit <- if (isTRUE(min(vpm$width, vpm$height) == 0)) {
+			pattern_boundary_viewport(x, vpm)
 		}
-		xp <- boundary$x
-		yp <- boundary$y
-		id <- boundary$id
-		masker <- boundary$masker
+		if (is.null(fit)) {
+			return(setChildren(x, gList(nullGrob(name = "pattern_degenerate_viewport"))))
+		}
+		boundary <- fit$boundary
+		boundary_vp <- fit$vp
+		pushViewport(boundary_vp)
+		on.exit(popViewport(), add = TRUE)
+	} else {
+		boundary <- pattern_boundary(x, "npc")
 	}
+	if (length(boundary$x) == 0L) {
+		return(setChildren(x, gList(nullGrob(name = "pattern_empty_boundary"))))
+	}
+	xp <- boundary$x
+	yp <- boundary$y
+	id <- boundary$id
+	masker <- boundary$masker
 
 	# a numeric legend key's default resolution is also `s` times larger
 	# so pixel-based patterns (e.g. "ambient", "magick") resemble those in the (`s` times larger) plot panels
@@ -416,7 +417,65 @@ makeContent.pattern <- function(x) {
 			name = "pattern_mask"
 		)
 	}
+	if (!is.null(boundary_vp)) {
+		grob <- gTree(children = gList(grob), vp = boundary_vp)
+	}
 	setChildren(x, gList(grob))
+}
+
+# Measure in the original viewport before choosing a nonzero frame for the pattern.
+pattern_boundary <- function(grob, units) {
+	if (!is.null(grob$boundary)) {
+		return(boundary_coords(grob$boundary, units))
+	}
+	list(
+		x = convertX(grob$x, units, valueOnly = TRUE),
+		y = convertY(grob$y, units, valueOnly = TRUE),
+		id = grob$id,
+		masker = NULL
+	)
+}
+
+pattern_boundary_viewport <- function(grob, vpm) {
+	boundary <- pattern_boundary(grob, "in")
+	if (length(boundary$x) == 0L || !all(is.finite(c(boundary$x, boundary$y)))) {
+		return(NULL)
+	}
+	x <- range(boundary$x)
+	y <- range(boundary$y)
+	width <- diff(x)
+	height <- diff(y)
+	if (
+		!all(is.finite(c(width, height))) ||
+			is_degenerate_viewport(list(width = width, height = height))
+	) {
+		return(NULL)
+	}
+	if (!is.null(boundary$masker)) {
+		# A masker still draws in the original viewport's coordinates.
+		original <- current.viewport()
+		mask_vp <- viewport(
+			x = unit(-x[1L], "in"),
+			y = unit(-y[1L], "in"),
+			width = unit(vpm$width, "in"),
+			height = unit(vpm$height, "in"),
+			xscale = original$xscale,
+			yscale = original$yscale,
+			just = c(0, 0)
+		)
+		boundary$masker <- gTree(children = gList(boundary$masker), vp = mask_vp)
+	}
+	boundary$x <- (boundary$x - x[1L]) / width
+	boundary$y <- (boundary$y - y[1L]) / height
+	vp <- viewport(
+		x = unit(x[1L], "in"),
+		y = unit(y[1L], "in"),
+		width = unit(width, "in"),
+		height = unit(height, "in"),
+		just = c(0, 0),
+		name = "pattern_bbox"
+	)
+	list(boundary = boundary, vp = vp)
 }
 
 # The outline of a pattern is its boundary (the pattern is drawn within it)
