@@ -903,11 +903,9 @@ test_that("patterns draw nothing instead of erroring in a viewport thinner than 
 	expect_true(draws_nothing(pattern_content_grob("stripe", legend = 1)))
 	popViewport()
 })
-test_that("patterns draw nothing instead of erroring for an absolute boundary in a degenerate viewport (issue #132)", {
+test_that("absolute pattern boundaries draw in zero-size viewports (issue #132)", {
 	skip_if(getRversion() < "4.2.0") # filling "roundrect", "circle", and "text" grobs
 	local_temp_dev()
-	# absolute units can't be converted to "npc" in a zero-dimension viewport
-	# (e.g. the box of a {ggplot2} label) so the boundary mustn't be measured there
 	x <- unit(c(-1, 1, 1, -1), "cm")
 	y <- unit(c(-0.5, -0.5, 0.5, 0.5), "cm")
 	w <- unit(2, "cm")
@@ -921,20 +919,22 @@ test_that("patterns draw nothing instead of erroring for an absolute boundary in
 		as.patternGrob(circleGrob(r = h), "stripe"),
 		as.patternGrob(pathGrob(x, y), "stripe")
 	)
-	# (a masked boundary: its mask isn't built in a degenerate viewport)
+	# Include a boundary that requires a mask and coordinates with no absolute extent.
 	masked <- as.patternGrob(textGrob("hello"), "stripe", use_R4.1_masks = FALSE)
+	relative <- patternGrob("stripe", c(0, 1, 1, 0), c(0, 0, 1, 1))
 	box <- roundrectGrob(width = w, height = h, gp = gpar(fill = "white"))
-	# (nor in a mirrored or thin one)
 	sizes <- list(unit(0, "cm"), unit(-0.5, "bigpts"), unit(0.25, "bigpts"), unit(2, "in"))
 	for (width in sizes) {
 		for (height in sizes) {
 			size <- min(convertUnit(unit.c(width, height), "in", valueOnly = TRUE))
 			degenerate <- size < 1 / device_res()
+			absolute_empty <- degenerate && size != 0
 			pushViewport(viewport(width = width, height = height))
 			for (grob in grobs) {
-				expect_equal(draws_nothing(grob_content(grob)), degenerate)
+				expect_equal(inherits(grob_content(grob), "null"), absolute_empty)
 			}
-			expect_equal(inherits(grob_content(masked), "null"), degenerate)
+			expect_equal(inherits(grob_content(masked), "null"), absolute_empty)
+			expect_equal(draws_nothing(grob_content(relative)), degenerate)
 			if (degenerate) {
 				expect_no_error(grid.draw(with_pattern(box, pattern = "stripe")))
 				expect_no_error(grid.draw(with_pattern(box, pattern = "stripe", delay = TRUE)))
@@ -942,6 +942,24 @@ test_that("patterns draw nothing instead of erroring for an absolute boundary in
 			popViewport()
 		}
 	}
+})
+test_that("a rotated zero-size viewport preserves an offset roundrect boundary", {
+	skip_if(getRversion() < "4.2.0")
+	local_temp_dev()
+	pushViewport(viewport(width = unit(0, "cm"), height = unit(0, "cm"), angle = 30))
+	on.exit(popViewport())
+	box <- roundrectGrob(
+		x = unit(4, "mm"),
+		y = unit(1, "mm"),
+		width = unit(20, "mm"),
+		height = unit(10, "mm")
+	)
+	content <- grob_content(as.patternGrob(box, "stripe"))
+	expect_false(draws_nothing(content))
+	expect_equal(convertX(content$vp$x, "mm", valueOnly = TRUE), -6)
+	expect_equal(convertY(content$vp$y, "mm", valueOnly = TRUE), -4)
+	expect_equal(convertWidth(content$vp$width, "mm", valueOnly = TRUE), 20)
+	expect_equal(convertHeight(content$vp$height, "mm", valueOnly = TRUE), 10)
 })
 test_that("regular polygons draw in a boundary too narrow for any interior polygon", {
 	# (no interior points: `sf::st_intersection()` returns an empty geometry collection)

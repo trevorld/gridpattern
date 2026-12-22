@@ -2,6 +2,9 @@ gridpattern v1.6.2
 ==================
 
 * Fixes a unit test that failed on CRAN's macOS machines.
+* Patterns can fill boundaries with absolute extents inside a zero-size viewport,
+  including rotated labels. Relative pattern lengths use the boundary's bounding box
+  in this case (#132).
 
 gridpattern v1.6.1
 ==================

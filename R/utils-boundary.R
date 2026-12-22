@@ -40,35 +40,35 @@ has_R4.2_grobCoords <- function() {
 	getRversion() >= "4.2.0"
 }
 
-# The boundary polygons (in "npc" units of the current viewport) of a stored boundary grob:
+# The boundary polygons (in "npc" or "in" units of the viewport) of a stored boundary grob:
 # a list of `x`, `y`, `id` (empty if the boundary has no area) and `masker`.
 # `masker` is `NULL` if the (union of the) polygons is the region else a grob for `alphaMaskGrob()`
 # that cuts out e.g. the holes of a path (the polygons are then the region's exterior rings).
-boundary_coords <- function(grob) {
+boundary_coords <- function(grob, units = "npc") {
 	UseMethod("boundary_coords")
 }
 
 # (`as.patternGrob()` reuses a polygon's coordinates instead but one may be edited in as the `boundary`)
 #' @export
-boundary_coords.polygon <- function(grob) {
+boundary_coords.polygon <- function(grob, units = "npc") {
 	list(
-		x = convertX(grob$x, "npc", valueOnly = TRUE),
-		y = convertY(grob$y, "npc", valueOnly = TRUE),
+		x = convertX(grob$x, units, valueOnly = TRUE),
+		y = convertY(grob$y, units, valueOnly = TRUE),
 		id = grob_ids(grob$id, grob$id.lengths, length(grob$x)),
 		masker = NULL
 	)
 }
 
 #' @export
-boundary_coords.rect <- function(grob) {
+boundary_coords.rect <- function(grob, units = "npc") {
 	n <- max(length(grob$x), length(grob$y), length(grob$width), length(grob$height))
 	hjust <- resolveHJust(grob$just, grob$hjust)
 	vjust <- resolveVJust(grob$just, grob$vjust)
 	# `x` / `y` are locations but `width` / `height` are dimensions (they differ for "native" units)
-	x <- rep_len(convertX(grob$x, "npc", valueOnly = TRUE), n)
-	y <- rep_len(convertY(grob$y, "npc", valueOnly = TRUE), n)
-	w <- rep_len(convertWidth(grob$width, "npc", valueOnly = TRUE), n)
-	h <- rep_len(convertHeight(grob$height, "npc", valueOnly = TRUE), n)
+	x <- rep_len(convertX(grob$x, units, valueOnly = TRUE), n)
+	y <- rep_len(convertY(grob$y, units, valueOnly = TRUE), n)
+	w <- rep_len(convertWidth(grob$width, units, valueOnly = TRUE), n)
+	h <- rep_len(convertHeight(grob$height, units, valueOnly = TRUE), n)
 	x0 <- x - hjust * w
 	y0 <- y - vjust * h
 	list(
@@ -80,10 +80,10 @@ boundary_coords.rect <- function(grob) {
 }
 
 #' @export
-boundary_coords.pathgrob <- function(grob) {
+boundary_coords.pathgrob <- function(grob, units = "npc") {
 	n <- length(grob$x)
-	x <- convertX(grob$x, "npc", valueOnly = TRUE)
-	y <- convertY(grob$y, "npc", valueOnly = TRUE)
+	x <- convertX(grob$x, units, valueOnly = TRUE)
+	y <- convertY(grob$y, units, valueOnly = TRUE)
 	ring <- grob_ids(grob$id, grob$id.lengths, n)
 	path <- grob_ids(grob$pathId, grob$pathId.lengths, n)
 	paths <- lapply(split(seq_len(n), path), function(i) {
@@ -98,33 +98,35 @@ boundary_coords.pathgrob <- function(grob) {
 # a circle, roundrect, or (closed) xspline is approximated by its polygon
 # while a gTree or any other grob (e.g. text) is the union of its shapes' coordinates masked by itself.
 #' @export
-boundary_coords.default <- function(grob) {
+boundary_coords.default <- function(grob, units = "npc") {
 	grob <- measured_boundary(grob)
-	grobCoords_boundary(grob, coords_rings(grobCoords(grob, closed = TRUE)))
+	grobCoords_boundary(grob, coords_rings(grobCoords(grob, closed = TRUE)), units)
 }
 
 # The path of a `fillStrokeGrob()` / `fillGrob()` also fills its (implicitly closed) open shapes
 # e.g. lines (which only have coordinates if not `closed`: its mask cuts out any excess)
 #' @export
-boundary_coords.GridFillStroke <- function(grob) {
+boundary_coords.GridFillStroke <- function(grob, units = "npc") {
 	grob <- measured_boundary(grob)
 	rings <- c(
 		coords_rings(grobCoords(grob, closed = TRUE)),
 		coords_rings(grobCoords(grob, closed = FALSE))
 	)
-	grobCoords_boundary(grob, rings)
+	grobCoords_boundary(grob, rings, units)
 }
 
 #' @export
 boundary_coords.GridFill <- boundary_coords.GridFillStroke
 
 # the boundary polygons (see `boundary_coords()`) of `grob` given the `rings` of its `grobCoords()`
-grobCoords_boundary <- function(grob, rings) {
+grobCoords_boundary <- function(grob, rings, units) {
 	polygons <- rings_polygons(rings)
-	# `grobCoords()` are inches from the bottom left of the current viewport
-	vpm <- get_vp_measurements("in")
-	polygons$x <- polygons$x / vpm$width
-	polygons$y <- polygons$y / vpm$height
+	# `grobCoords()` returns inches from the bottom left of the current viewport.
+	if (units == "npc") {
+		vpm <- get_vp_measurements("in")
+		polygons$x <- polygons$x / vpm$width
+		polygons$y <- polygons$y / vpm$height
+	}
 	c(polygons, list(masker = if (needs_mask(grob)) masker_grob(grob)))
 }
 
